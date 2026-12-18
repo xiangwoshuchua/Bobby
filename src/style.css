@@ -1,0 +1,280 @@
+:root {
+  --bg-deep: #071018;
+  --ink: #f4f0e8;
+  --ink-soft: rgba(244, 240, 232, 0.78);
+  --gold: #ffd369;
+  --glass: rgba(10, 22, 34, 0.42);
+  --font-display: 'ZCOOL XiaoWei', 'Noto Serif SC', serif;
+  --font-body: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  /* cover.png from Doubao is ~1152×2047 (portrait ≈ 9:16) */
+  --cover-ratio: 1152 / 2047;
+  --safe-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  --safe-top: max(0.5rem, env(safe-area-inset-top, 0px));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-deep);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  touch-action: manipulation;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+}
+
+/* —— Cover: full art visible on phone / desktop / car —— */
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  overflow: hidden;
+  background: #0a1824;
+  transition: opacity 0.55s ease, transform 0.55s ease;
+  padding:
+    var(--safe-top)
+    max(0.5rem, env(safe-area-inset-right, 0px))
+    var(--safe-bottom)
+    max(0.5rem, env(safe-area-inset-left, 0px));
+}
+
+.cover[hidden] {
+  display: none !important;
+}
+
+.cover.is-leaving {
+  opacity: 0;
+  transform: scale(1.02);
+  pointer-events: none;
+}
+
+/* Blurred fill for letterbox bars on wide screens (PC / 车载) */
+.cover-art-bg {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  object-fit: cover;
+  object-position: center;
+  filter: blur(28px) saturate(1.05) brightness(0.55);
+  transform: scale(1.08);
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/*
+  Main art: contain = never crop girl / cat / snowman.
+  Portrait source stays fully visible on landscape desktop & car screens.
+*/
+.cover-art {
+  position: relative;
+  z-index: 1;
+  aspect-ratio: 1152 / 2047;
+  width: min(100%, 560px, calc((100dvh - 2rem) * 1152 / 2047));
+  height: auto;
+  max-height: calc(100dvh - 2rem);
+  object-fit: contain;
+  object-position: center;
+  border-radius: clamp(0px, 1.2vw, 12px);
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.35);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.cover-snow-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cover-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  padding: 0 1.25rem calc(var(--safe-bottom) + 1.1rem);
+  text-align: center;
+  background: linear-gradient(180deg, transparent, rgba(6, 14, 22, 0.45) 55%, rgba(6, 14, 22, 0.62));
+  animation: rise-in 1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  pointer-events: none;
+}
+
+.cover-cta {
+  margin: 0;
+  display: inline-block;
+  padding: 0.85rem 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(8, 18, 28, 0.5);
+  backdrop-filter: blur(10px);
+  letter-spacing: 0.32em;
+  font-size: clamp(0.7rem, 1.6vw, 0.85rem);
+  color: var(--ink-soft);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  animation: pulse-glow 2.6s ease-in-out 0.8s infinite;
+  pointer-events: none;
+}
+
+/* —— Scene (also fluid) —— */
+.scene-root {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+
+.scene-root[hidden] {
+  display: none !important;
+}
+
+.scene-root.is-in {
+  opacity: 1;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+}
+
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding:
+    max(1rem, env(safe-area-inset-top, 0px))
+    max(1rem, env(safe-area-inset-right, 0px))
+    max(1rem, env(safe-area-inset-bottom, 0px))
+    max(1rem, env(safe-area-inset-left, 0px));
+  z-index: 2;
+}
+
+.hint {
+  justify-self: center;
+  margin-bottom: clamp(0.6rem, 2vh, 1.5rem);
+  padding: 0.7rem 1.15rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  border-radius: 999px;
+  letter-spacing: 0.28em;
+  font-size: clamp(0.65rem, 1.5vw, 0.78rem);
+  color: var(--ink-soft);
+  animation:
+    rise-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both,
+    pulse-glow 2.8s ease-in-out 1.4s infinite;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 211, 105, 0);
+  }
+  50% {
+    box-shadow: 0 0 22px 0 rgba(255, 211, 105, 0.2);
+  }
+}
+
+/* Phone portrait: art can fill more of the height */
+@media (max-width: 640px) and (orientation: portrait) {
+  .cover-art {
+    max-width: 100%;
+    width: min(100%, calc((100dvh - 5rem) * 1152 / 2047));
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  .hint,
+  .cover-cta {
+    letter-spacing: 0.16em;
+  }
+}
+
+/* Landscape phone / car / wide desktop: keep full portrait art, side blur bars OK */
+@media (orientation: landscape) {
+  .cover-art {
+    width: auto;
+    height: min(100dvh - 1rem, 100%);
+    max-height: calc(100dvh - 1rem);
+    max-width: min(92vw, calc((100dvh - 1rem) * 1152 / 2047));
+  }
+
+  .cover-footer {
+    padding-bottom: calc(var(--safe-bottom) + 0.7rem);
+  }
+}
+
+/* Very wide / car dash (e.g. 16:9+, short height) */
+@media (orientation: landscape) and (max-height: 520px) {
+  .cover-cta {
+    padding: 0.55rem 1.1rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+  }
+
+  .cover-footer {
+    background: linear-gradient(180deg, transparent, rgba(6, 14, 22, 0.55));
+  }
+
+  .hint {
+    font-size: 0.62rem;
+    padding: 0.45rem 0.9rem;
+    letter-spacing: 0.14em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-footer,
+  .hint,
+  .cover-cta {
+    animation: none;
+  }
+
+  .cover,
+  .scene-root {
+    transition: none;
+  }
+}
