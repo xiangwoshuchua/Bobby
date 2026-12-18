@@ -24,7 +24,10 @@ app.innerHTML = `
       <canvas id="scene"></canvas>
     </div>
     <div class="overlay">
-      <div></div>
+      <div class="text-box">
+        <div class="title">${greeting.title}</div>
+        <div class="sub">--to ${greeting.to}</div>
+      </div>
       <div></div>
       <p class="hint">${greeting.hint}</p>
     </div>

@@ -9,7 +9,7 @@
 export const greeting = {
   title: '圣诞快乐',
   to: '小猪波比',
-  hint: '轻点屏幕 · 绽放星火',
+  hint: '轻点屏幕绽放星火 · 点树切换形态',
   note: '雪地里，她笑着追着那只穿红衣的布偶猫',
 }
 
