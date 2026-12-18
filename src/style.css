@@ -185,6 +185,8 @@ body {
   justify-self: center;
   text-align: center;
   pointer-events: none;
+  margin-top: clamp(0.2rem, 1.2vh, 0.8rem);
+  padding-bottom: 0.35rem;
   animation: rise-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 

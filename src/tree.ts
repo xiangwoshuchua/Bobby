@@ -32,6 +32,8 @@ export class ParticleTree {
   private topY = 0
   private treeH = 0
   private maxR = 0
+  private viewW = 0
+  private viewH = 0
   private built = false
 
   /** 0 = tight spiral, 1 = burst/spread (豆包两种形态) */
@@ -72,12 +74,14 @@ export class ParticleTree {
     this.targetRot = ((clientX - canvasW / 2) / canvasW) * 0.9
   }
 
-  rebuild(cx: number, baseY: number, height: number, canvasW: number) {
+  rebuild(cx: number, baseY: number, height: number, canvasW: number, canvasH = 0) {
     this.cx = cx
     this.baseY = baseY
     this.treeH = height
     this.topY = baseY - height
     this.maxR = Math.min(canvasW * 0.32, 150)
+    this.viewW = canvasW
+    this.viewH = canvasH || baseY * 1.3
 
     const TREE_COUNT = Math.round(Math.min(320, canvasW * 0.65 + 130))
     const particles: TreeParticle[] = []
@@ -129,13 +133,16 @@ export class ParticleTree {
     const G = this
     const effBurst = Math.min(1, this.burst + this.clickPulse * 0.4)
 
-    const glow = ctx.createRadialGradient(G.cx, G.baseY, 10, G.cx, G.baseY, G.maxR * 1.4)
-    glow.addColorStop(0, 'rgba(92,255,177,.18)')
+    // full-canvas glow — avoid hard rectangular edge under the tree
+    const glow = ctx.createRadialGradient(G.cx, G.baseY, 8, G.cx, G.baseY - G.treeH * 0.2, G.maxR * 1.6)
+    glow.addColorStop(0, 'rgba(92,255,177,.2)')
+    glow.addColorStop(0.55, 'rgba(92,255,177,.06)')
     glow.addColorStop(1, 'rgba(92,255,177,0)')
     ctx.fillStyle = glow
-    ctx.fillRect(G.cx - G.maxR * 1.5, G.topY - 40, G.maxR * 3, G.treeH + 80)
+    ctx.fillRect(0, 0, this.viewW || G.cx * 2, this.viewH || G.baseY + 80)
 
-    drawStar(ctx, G.cx, G.topY - 12, 15 * (1 + Math.sin(time * 2.5) * 0.12))
+    // star sits just above the spiral tip, not up into the title overlay
+    drawStar(ctx, G.cx, G.topY + 4, 14 * (1 + Math.sin(time * 2.5) * 0.12))
 
     for (const p of this.particles) {
       const y = G.baseY - p.t * G.treeH
@@ -179,8 +186,27 @@ export class ParticleTree {
     }
 
     ctx.shadowBlur = 0
-    ctx.fillStyle = 'rgba(150,100,60,.75)'
-    ctx.fillRect(G.cx - 7, G.baseY, 14, 22)
+    // short trunk — buried into snow mound below
+    ctx.fillStyle = 'rgba(150,100,60,.8)'
+    ctx.fillRect(G.cx - 7, G.baseY - 6, 14, 18)
+
+    // soft snow pile so the tree looks planted in the ground
+    const mound = ctx.createRadialGradient(G.cx, G.baseY + 4, 4, G.cx, G.baseY + 6, G.maxR * 0.55)
+    mound.addColorStop(0, 'rgba(255,255,255,0.95)')
+    mound.addColorStop(0.45, 'rgba(238,244,251,0.85)')
+    mound.addColorStop(1, 'rgba(238,244,251,0)')
+    ctx.fillStyle = mound
+    ctx.beginPath()
+    ctx.ellipse(G.cx, G.baseY + 8, G.maxR * 0.52, 16, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = 'rgba(255,255,255,0.7)'
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2
+      const rr = 10 + (i % 3) * 6
+      ctx.beginPath()
+      ctx.arc(G.cx + Math.cos(a) * rr, G.baseY + 4 + Math.sin(a) * 3, 2 + (i % 3) * 0.6, 0, Math.PI * 2)
+      ctx.fill()
+    }
   }
 }
 

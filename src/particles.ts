@@ -17,6 +17,7 @@ export type Spark = {
   maxLife: number
   hue: number
   size: number
+  kind?: 'spark' | 'snow'
 }
 
 export function createSnow(count: number, w: number, h: number): Snowflake[] {
@@ -65,11 +66,33 @@ export function burstSparks(x: number, y: number, count = 28): Spark[] {
       vy: Math.sin(angle) * speed - 1.2,
       life: 1,
       maxLife: 0.55 + Math.random() * 0.7,
-      hue: [38, 48, 12, 200, 350][i % 5],
+      hue: [38, 48, 12, 200, 350][i % 5]!,
       size: 1.4 + Math.random() * 2.6,
+      kind: 'spark',
     })
   }
   return sparks
+}
+
+/** White snowflake / soft snow puff when a snowball hits the cat */
+export function burstSnowflakes(x: number, y: number, count = 28): Spark[] {
+  const flakes: Spark[] = []
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.55
+    const speed = 0.6 + Math.random() * 3.8
+    flakes.push({
+      x: x + (Math.random() - 0.5) * 4,
+      y: y + (Math.random() - 0.5) * 4,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 1.8,
+      life: 1,
+      maxLife: 0.75 + Math.random() * 0.85,
+      hue: -1, // marker: never draw as colored spark
+      size: 2 + Math.random() * 4.5,
+      kind: 'snow',
+    })
+  }
+  return flakes
 }
 
 export function stepSparks(sparks: Spark[], dt: number) {
@@ -87,14 +110,37 @@ export function stepSparks(sparks: Spark[], dt: number) {
 export function drawSparks(ctx: CanvasRenderingContext2D, sparks: Spark[]) {
   for (const s of sparks) {
     const a = Math.max(0, s.life)
+    const isSnow = s.kind === 'snow' || s.hue < 0
     ctx.save()
     ctx.translate(s.x, s.y)
-    ctx.rotate(s.life * 6)
-    ctx.fillStyle = `hsla(${s.hue}, 95%, 68%, ${a})`
-    ctx.shadowColor = `hsla(${s.hue}, 100%, 70%, ${a * 0.9})`
-    ctx.shadowBlur = 12
-    drawStarPath(ctx, 0, 0, 5, s.size, s.size * 0.42)
-    ctx.fill()
+    if (isSnow) {
+      // pure white soft snow — never colored stars
+      ctx.rotate(s.life * 3 + s.size)
+      ctx.fillStyle = `rgba(255,255,255,${a})`
+      ctx.shadowColor = `rgba(255,255,255,${a * 0.9})`
+      ctx.shadowBlur = 10
+      ctx.beginPath()
+      ctx.arc(0, 0, s.size * 0.55, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.strokeStyle = `rgba(255,255,255,${a})`
+      ctx.lineWidth = Math.max(1, s.size * 0.18)
+      ctx.lineCap = 'round'
+      for (let i = 0; i < 6; i++) {
+        const ang = (i * Math.PI) / 3
+        ctx.beginPath()
+        ctx.moveTo(0, 0)
+        ctx.lineTo(Math.cos(ang) * s.size, Math.sin(ang) * s.size)
+        ctx.stroke()
+      }
+      ctx.shadowBlur = 0
+    } else {
+      ctx.rotate(s.life * 6)
+      ctx.fillStyle = `hsla(${s.hue}, 95%, 68%, ${a})`
+      ctx.shadowColor = `hsla(${s.hue}, 100%, 70%, ${a * 0.9})`
+      ctx.shadowBlur = 12
+      drawStarPath(ctx, 0, 0, 5, s.size, s.size * 0.42)
+      ctx.fill()
+    }
     ctx.restore()
   }
 }

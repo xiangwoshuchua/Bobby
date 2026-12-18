@@ -1,5 +1,7 @@
+import type { PhotoPack } from './photos'
+
 /**
- * Ported from 豆包 christmas-canvas.html — ragdoll cat + skier girl.
+ * Ragdoll cat (豆包) + photo/cover skier girl.
  */
 
 export type CatState = {
@@ -185,23 +187,27 @@ export function drawRagdollCat(
   ctx.restore()
 }
 
-/** 豆包滑雪女生 */
+/**
+ * Photo/cover skier: white cat-ear beanie, blue goggles, twin braids,
+ * black turtleneck + khaki overalls, pink knee pads, throw cycle.
+ */
 export function drawSkierGirl(
   ctx: CanvasRenderingContext2D,
   skier: SkierState,
-  _photos: unknown,
+  _photos: PhotoPack | null,
   scale = 1,
 ) {
   const g = skier
   const s = scale * 1.05
   const walk = g.walkPhase
   const bob = Math.abs(Math.sin(walk)) * 2
-  const faceDir = g.facing
+  const t = g.throwT
 
   ctx.save()
   ctx.translate(g.x, g.y - bob)
-  ctx.scale(faceDir * s, s)
+  ctx.scale(g.facing * s, s)
 
+  // skis
   ctx.strokeStyle = '#cfd8e0'
   ctx.lineWidth = 3.5
   ctx.lineCap = 'round'
@@ -220,14 +226,7 @@ export function drawSkierGirl(
   ctx.fillRect(-11, -9, 9, 3)
   ctx.fillRect(3, -9, 9, 3)
 
-  ctx.strokeStyle = '#3f9d63'
-  ctx.lineWidth = 2.5
-  ctx.lineCap = 'round'
-  ctx.beginPath()
-  ctx.moveTo(-12, -40)
-  ctx.lineTo(-26, -4)
-  ctx.stroke()
-
+  // khaki legs + pink knee pads (cover look)
   ctx.strokeStyle = '#c9a878'
   ctx.lineWidth = 11
   ctx.lineCap = 'round'
@@ -241,154 +240,221 @@ export function drawSkierGirl(
   ctx.stroke()
   ctx.fillStyle = '#f2a9b6'
   ctx.beginPath()
-  ctx.arc(-9, -18, 7, 0, Math.PI * 2)
+  ctx.arc(-9, -18, 7.5, 0, Math.PI * 2)
   ctx.fill()
   ctx.beginPath()
-  ctx.arc(9, -18, 7, 0, Math.PI * 2)
+  ctx.arc(9, -18, 7.5, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#fff0f5'
+  ctx.beginPath()
+  ctx.moveTo(-12, -22)
+  ctx.lineTo(-15, -28)
+  ctx.lineTo(-7, -23)
+  ctx.closePath()
+  ctx.moveTo(-6, -22)
+  ctx.lineTo(-3, -28)
+  ctx.lineTo(-8, -23)
+  ctx.closePath()
+  ctx.fill()
+  ctx.beginPath()
+  ctx.moveTo(6, -22)
+  ctx.lineTo(3, -28)
+  ctx.lineTo(8, -23)
+  ctx.closePath()
+  ctx.moveTo(12, -22)
+  ctx.lineTo(15, -28)
+  ctx.lineTo(7, -23)
+  ctx.closePath()
   ctx.fill()
   ctx.fillStyle = '#5a4636'
   ctx.beginPath()
-  ctx.arc(-11, -19, 1.4, 0, Math.PI * 2)
+  ctx.arc(-11, -19, 1.3, 0, Math.PI * 2)
   ctx.fill()
   ctx.beginPath()
-  ctx.arc(-7, -19, 1.4, 0, Math.PI * 2)
+  ctx.arc(-7, -19, 1.3, 0, Math.PI * 2)
   ctx.fill()
   ctx.beginPath()
-  ctx.arc(7, -19, 1.4, 0, Math.PI * 2)
+  ctx.arc(7, -19, 1.3, 0, Math.PI * 2)
   ctx.fill()
   ctx.beginPath()
-  ctx.arc(11, -19, 1.4, 0, Math.PI * 2)
+  ctx.arc(11, -19, 1.3, 0, Math.PI * 2)
   ctx.fill()
 
-  ctx.fillStyle = '#23262b'
+  // black turtleneck
+  ctx.fillStyle = '#1a1d22'
   ctx.beginPath()
-  ctx.moveTo(-14, -58)
-  ctx.lineTo(14, -58)
+  ctx.moveTo(-15, -58)
+  ctx.lineTo(15, -58)
+  ctx.lineTo(17, -30)
+  ctx.lineTo(-17, -30)
+  ctx.closePath()
+  ctx.fill()
+  ctx.beginPath()
+  ctx.ellipse(0, -56, 12, 7, 0, 0, Math.PI * 2)
+  ctx.fill()
+
+  // khaki bib overalls + straps
+  ctx.fillStyle = '#c9a878'
+  ctx.beginPath()
+  ctx.moveTo(-15, -40)
+  ctx.lineTo(15, -40)
   ctx.lineTo(16, -28)
   ctx.lineTo(-16, -28)
   ctx.closePath()
   ctx.fill()
-  ctx.strokeStyle = '#c9a878'
+  ctx.strokeStyle = '#a88858'
   ctx.lineWidth = 5
   ctx.lineCap = 'round'
   ctx.beginPath()
   ctx.moveTo(-8, -58)
-  ctx.lineTo(-8, -28)
+  ctx.lineTo(-8, -32)
   ctx.stroke()
   ctx.beginPath()
   ctx.moveTo(8, -58)
-  ctx.lineTo(8, -28)
+  ctx.lineTo(8, -32)
   ctx.stroke()
-  ctx.fillStyle = '#e8d9bf'
+  ctx.fillStyle = '#8f7550'
   ctx.beginPath()
-  ctx.ellipse(0, -40, 10, 9, 0, 0, Math.PI * 2)
+  ctx.arc(-8, -56, 3.2, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.beginPath()
+  ctx.arc(8, -56, 3.2, 0, Math.PI * 2)
+  ctx.fill()
+
+  // bear patch
+  ctx.fillStyle = '#d4b896'
+  ctx.beginPath()
+  ctx.ellipse(0, -40, 8, 7, 0, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.beginPath()
+  ctx.arc(-5.5, -45, 2.8, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.beginPath()
+  ctx.arc(5.5, -45, 2.8, 0, Math.PI * 2)
   ctx.fill()
   ctx.fillStyle = '#3a2a22'
   ctx.beginPath()
-  ctx.arc(-3, -41, 1.6, 0, Math.PI * 2)
+  ctx.arc(-2.5, -41, 1.3, 0, Math.PI * 2)
   ctx.fill()
   ctx.beginPath()
-  ctx.arc(3, -41, 1.6, 0, Math.PI * 2)
+  ctx.arc(2.5, -41, 1.3, 0, Math.PI * 2)
   ctx.fill()
-  ctx.fillStyle = '#c98a6a'
+  ctx.fillStyle = '#f0e6d8'
   ctx.beginPath()
-  ctx.arc(0, -38, 1.2, 0, Math.PI * 2)
+  ctx.ellipse(0, -37, 3.2, 2.4, 0, 0, Math.PI * 2)
   ctx.fill()
 
-  // snowballs at chest
+  // snowball pile at chest
+  const pileAlpha = t > 0.7 ? 0.45 : 0.95
+  ctx.save()
+  ctx.globalAlpha = pileAlpha
   ctx.fillStyle = '#fff'
   ctx.shadowColor = '#fff'
   ctx.shadowBlur = 6
   ctx.beginPath()
-  ctx.arc(-3, -34, 7, 0, Math.PI * 2)
+  ctx.arc(-4, -34, 7, 0, Math.PI * 2)
   ctx.fill()
   ctx.beginPath()
-  ctx.arc(6, -32, 6.5, 0, Math.PI * 2)
+  ctx.arc(5, -32, 6.2, 0, Math.PI * 2)
   ctx.fill()
-  ctx.beginPath()
-  ctx.arc(1, -41, 6, 0, Math.PI * 2)
-  ctx.fill()
+  if (t <= 0.7) {
+    ctx.beginPath()
+    ctx.arc(0, -40, 5.5, 0, Math.PI * 2)
+    ctx.fill()
+  }
   ctx.shadowBlur = 0
+  ctx.restore()
 
-  // hug arm
-  ctx.strokeStyle = '#23262b'
-  ctx.lineWidth = 6
-  ctx.lineCap = 'round'
-  ctx.beginPath()
-  ctx.moveTo(-12, -46)
-  ctx.lineTo(-4, -34)
-  ctx.stroke()
-  ctx.fillStyle = '#f4f4f4'
-  ctx.beginPath()
-  ctx.arc(-4, -34, 4.5, 0, Math.PI * 2)
-  ctx.fill()
-
-  // throw arm pose from throwT
-  const t = g.throwT
-  let throwX = 22
-  let throwY = -64
+  // arm poses: grab → wind → throw
+  let hugX = -4
+  let hugY = -34
+  let throwX = 18
+  let throwY = -58
+  let showHeld = g.holdingBall
   if (t > 0.72) {
-    const g2 = (t - 0.72) / 0.28
-    throwX = -4 + g2 * 8
-    throwY = -34 - g2 * 8
+    const k = (t - 0.72) / 0.28
+    throwX = -2 + k * 10
+    throwY = -36 - k * 6
+    showHeld = false
   } else if (t > 0.38) {
-    const w = (t - 0.38) / 0.34
-    throwX = 8 + (1 - w) * 18
-    throwY = -50 - (1 - w) * 28
+    const k = (t - 0.38) / 0.34
+    throwX = 10 + (1 - k) * 16
+    throwY = -48 - (1 - k) * 26
+    showHeld = true
   } else if (t > 0) {
-    const r = t / 0.38
-    throwX = 26 - (1 - r) * 10
-    throwY = -70 + (1 - r) * 40
+    const k = t / 0.38
+    throwX = 26 - (1 - k) * 8
+    throwY = -72 + (1 - k) * 38
+    showHeld = k > 0.55
   }
 
-  ctx.strokeStyle = '#23262b'
+  // hug arm (black sleeve + white glove)
+  ctx.strokeStyle = '#1a1d22'
   ctx.lineWidth = 7
   ctx.lineCap = 'round'
   ctx.beginPath()
-  ctx.moveTo(10, -52)
+  ctx.moveTo(-12, -50)
+  ctx.lineTo(hugX, hugY)
+  ctx.stroke()
+  ctx.fillStyle = '#f4f4f4'
+  ctx.beginPath()
+  ctx.arc(hugX, hugY, 5, 0, Math.PI * 2)
+  ctx.fill()
+
+  // throw arm
+  ctx.strokeStyle = '#1a1d22'
+  ctx.lineWidth = 7
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  ctx.moveTo(11, -52)
   ctx.lineTo(throwX, throwY)
   ctx.stroke()
   ctx.fillStyle = '#f4f4f4'
   ctx.beginPath()
   ctx.arc(throwX + 1, throwY - 1, 5, 0, Math.PI * 2)
   ctx.fill()
-  if (g.holdingBall || (t > 0.38 && t <= 0.72)) {
+  if (showHeld) {
     ctx.fillStyle = '#fff'
     ctx.shadowColor = '#fff'
     ctx.shadowBlur = 8
     ctx.beginPath()
-    ctx.arc(throwX + 3, throwY - 2, 6, 0, Math.PI * 2)
+    ctx.arc(throwX + 3, throwY - 2, 6.5, 0, Math.PI * 2)
     ctx.fill()
     ctx.shadowBlur = 0
   }
 
-  // braids
+  // twin braids + red bows
   ctx.strokeStyle = '#6b4a2f'
   ctx.lineWidth = 5
   ctx.lineCap = 'round'
   ctx.beginPath()
   ctx.moveTo(-12, -76)
-  ctx.quadraticCurveTo(-16.5, -60, -11.5, -46)
+  ctx.quadraticCurveTo(-17, -60, -12, -44)
   ctx.stroke()
   ctx.beginPath()
-  ctx.moveTo(12.5, -76)
-  ctx.quadraticCurveTo(17, -60, 11.5, -46)
+  ctx.moveTo(12, -76)
+  ctx.quadraticCurveTo(17, -60, 12, -44)
   ctx.stroke()
   ctx.fillStyle = '#6b4a2f'
+  for (const [bx, by] of [
+    [-14, -62],
+    [-12, -52],
+    [14, -62],
+    [12, -52],
+  ] as const) {
+    ctx.beginPath()
+    ctx.arc(bx, by, 3, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.fillStyle = '#d6303a'
   ctx.beginPath()
-  ctx.arc(-13, -60, 3, 0, Math.PI * 2)
+  ctx.arc(-12, -44, 3.2, 0, Math.PI * 2)
   ctx.fill()
   ctx.beginPath()
-  ctx.arc(-11, -50, 3, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.beginPath()
-  ctx.arc(13, -60, 3, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.beginPath()
-  ctx.arc(11, -50, 3, 0, Math.PI * 2)
+  ctx.arc(12, -44, 3.2, 0, Math.PI * 2)
   ctx.fill()
 
-  // face
+  // face — hand-drawn only (photo crop of full ski shot looks muddy in the tiny oval)
   ctx.fillStyle = '#f6e2d5'
   ctx.beginPath()
   ctx.moveTo(-9.5, -76)
@@ -400,87 +466,71 @@ export function drawSkierGirl(
   ctx.fillStyle = '#f0d8c8'
   ctx.fillRect(-2, -55, 9, 5)
 
-  ctx.fillStyle = '#f4f4f4'
+  // white cat-ear beanie
+  ctx.fillStyle = '#f4f6f8'
   ctx.beginPath()
   ctx.moveTo(-13, -73.5)
-  ctx.quadraticCurveTo(-14, -89, 2, -89)
-  ctx.quadraticCurveTo(18, -89, 17, -73.5)
+  ctx.quadraticCurveTo(-14, -90, 2, -91)
+  ctx.quadraticCurveTo(18, -90, 17, -73.5)
   ctx.quadraticCurveTo(2, -79, -13, -73.5)
   ctx.closePath()
   ctx.fill()
-  ctx.strokeStyle = 'rgba(198,204,214,.95)'
-  ctx.lineWidth = 1.2
+  // cat ears
   ctx.beginPath()
-  ctx.moveTo(-13, -73.5)
-  ctx.quadraticCurveTo(2, -79, 17, -73.5)
-  ctx.stroke()
-
-  ctx.fillStyle = '#f4f4f4'
-  ctx.beginPath()
-  ctx.arc(-8.5, -87, 5.2, 0, Math.PI * 2)
+  ctx.arc(-8.5, -88, 5.4, 0, Math.PI * 2)
   ctx.fill()
   ctx.beginPath()
-  ctx.arc(9, -87, 5.2, 0, Math.PI * 2)
+  ctx.arc(9, -88, 5.4, 0, Math.PI * 2)
   ctx.fill()
   ctx.fillStyle = '#f2a9b6'
   ctx.beginPath()
-  ctx.arc(-8.5, -87, 2.4, 0, Math.PI * 2)
+  ctx.arc(-8.5, -88, 2.5, 0, Math.PI * 2)
   ctx.fill()
   ctx.beginPath()
-  ctx.arc(9, -87, 2.4, 0, Math.PI * 2)
+  ctx.arc(9, -88, 2.5, 0, Math.PI * 2)
   ctx.fill()
   ctx.fillStyle = '#ffd369'
   ctx.beginPath()
-  ctx.arc(-13, -83, 2, 0, Math.PI * 2)
+  ctx.arc(-13, -84, 2, 0, Math.PI * 2)
   ctx.fill()
 
+  // blue reflective goggles
   ctx.fillStyle = '#3f7fb8'
   ctx.beginPath()
-  ctx.ellipse(2, -71.5, 11, 5.2, 0, 0, Math.PI * 2)
+  ctx.ellipse(2, -71.5, 11.5, 5.4, 0, 0, Math.PI * 2)
   ctx.fill()
-  ctx.fillStyle = 'rgba(120,220,255,.75)'
+  const lens = ctx.createLinearGradient(-6, -74, 12, -68)
+  lens.addColorStop(0, 'rgba(160,240,255,0.85)')
+  lens.addColorStop(0.45, 'rgba(60,160,220,0.75)')
+  lens.addColorStop(1, 'rgba(40,100,160,0.7)')
+  ctx.fillStyle = lens
   ctx.beginPath()
-  ctx.ellipse(6, -72.5, 4.5, 2.4, 0, 0, Math.PI * 2)
+  ctx.ellipse(2, -71.5, 9.5, 4, 0, 0, Math.PI * 2)
   ctx.fill()
-  ctx.fillStyle = 'rgba(255,255,255,.6)'
+  ctx.fillStyle = 'rgba(255,255,255,.55)'
   ctx.beginPath()
-  ctx.ellipse(-2, -73, 3, 1.6, 0, 0, Math.PI * 2)
+  ctx.ellipse(-2, -73, 3, 1.5, 0, 0, Math.PI * 2)
   ctx.fill()
-  ctx.strokeStyle = '#2c5c8a'
-  ctx.lineWidth = 1.4
-  ctx.beginPath()
-  ctx.ellipse(2, -71.5, 11, 5.2, 0, 0, Math.PI * 2)
-  ctx.stroke()
   ctx.strokeStyle = '#5a4680'
   ctx.lineWidth = 2.4
   ctx.beginPath()
   ctx.moveTo(-9, -71.5)
-  ctx.lineTo(-13, -72.5)
+  ctx.lineTo(-14, -72.5)
   ctx.stroke()
   ctx.beginPath()
   ctx.moveTo(13, -71.5)
-  ctx.lineTo(16, -72.5)
+  ctx.lineTo(17, -72.5)
   ctx.stroke()
 
-  ctx.fillStyle = 'rgba(222,176,156,.5)'
-  ctx.beginPath()
-  ctx.ellipse(2.5, -64.5, 1.4, 1, 0, 0, Math.PI * 2)
-  ctx.fill()
+  // smile (readable under goggles)
   ctx.fillStyle = '#c9505f'
   ctx.beginPath()
-  ctx.moveTo(-1.8, -61.4)
-  ctx.quadraticCurveTo(2.5, -57.6, 7, -61.4)
-  ctx.quadraticCurveTo(2.5, -60.2, -1.8, -61.4)
+  ctx.moveTo(-1.5, -61.2)
+  ctx.quadraticCurveTo(2.5, -57.4, 7, -61.2)
+  ctx.quadraticCurveTo(2.5, -60, -1.5, -61.2)
   ctx.closePath()
   ctx.fill()
-  ctx.fillStyle = '#fff'
-  ctx.beginPath()
-  ctx.moveTo(-0.8, -61.1)
-  ctx.quadraticCurveTo(2.5, -59.2, 6.1, -61.1)
-  ctx.quadraticCurveTo(2.5, -60.4, -0.8, -61.1)
-  ctx.closePath()
-  ctx.fill()
-  ctx.fillStyle = 'rgba(255,150,160,.45)'
+  ctx.fillStyle = 'rgba(255,150,160,.4)'
   ctx.beginPath()
   ctx.ellipse(-5.5, -64, 2.2, 1.5, 0, 0, Math.PI * 2)
   ctx.fill()
@@ -491,67 +541,206 @@ export function drawSkierGirl(
   ctx.restore()
 }
 
-/** 豆包雪人 */
-export function drawSnowman(ctx: CanvasRenderingContext2D, x: number, groundY: number, scale = 1) {
-  const s = Math.min(1.05, scale)
+/** 更可爱的雪人：大头、腮红、围巾飘带、轻晃 */
+export function drawSnowman(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  groundY: number,
+  scale = 1,
+  time = 0,
+) {
+  const s = Math.min(1.2, scale)
+  const bounce = Math.sin(time * 2.2) * 1.6
+  const sway = Math.sin(time * 1.4) * 0.04
+  const armWave = Math.sin(time * 2.6) * 0.22
+
   ctx.save()
-  ctx.translate(x, groundY)
+  ctx.translate(x, groundY + bounce)
+  ctx.rotate(sway)
   ctx.scale(s, s)
-  ctx.fillStyle = '#f4f8fc'
+
+  ctx.fillStyle = 'rgba(40, 70, 100, 0.16)'
   ctx.beginPath()
-  ctx.arc(0, -22, 26, 0, Math.PI * 2)
+  ctx.ellipse(0, 4, 28, 7, 0, 0, Math.PI * 2)
   ctx.fill()
+
+  ctx.shadowColor = 'rgba(200, 230, 255, 0.55)'
+  ctx.shadowBlur = 14
+
+  const body = ctx.createRadialGradient(-6, -28, 4, 0, -22, 28)
+  body.addColorStop(0, '#ffffff')
+  body.addColorStop(1, '#d9e8f4')
+  ctx.fillStyle = body
   ctx.beginPath()
-  ctx.arc(0, -62, 18, 0, Math.PI * 2)
+  ctx.arc(0, -22, 27, 0, Math.PI * 2)
   ctx.fill()
-  ctx.fillStyle = '#d63a3a'
+
+  const mid = ctx.createRadialGradient(-4, -54, 3, 0, -50, 20)
+  mid.addColorStop(0, '#ffffff')
+  mid.addColorStop(1, '#e2eef8')
+  ctx.fillStyle = mid
   ctx.beginPath()
-  ctx.arc(0, -52, 18, Math.PI * 0.1, Math.PI * 0.9)
+  ctx.arc(0, -50, 19, 0, Math.PI * 2)
   ctx.fill()
-  ctx.fillRect(-4, -50, 8, 14)
-  ctx.fillStyle = '#222'
+
+  const head = ctx.createRadialGradient(-3, -82, 2, 0, -78, 16)
+  head.addColorStop(0, '#ffffff')
+  head.addColorStop(1, '#e8f2fa')
+  ctx.fillStyle = head
   ctx.beginPath()
-  ctx.arc(-6, -66, 2, 0, Math.PI * 2)
+  ctx.arc(0, -78, 15.5, 0, Math.PI * 2)
   ctx.fill()
-  ctx.beginPath()
-  ctx.arc(6, -66, 2, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.fillStyle = '#ff8a3a'
-  ctx.beginPath()
-  ctx.moveTo(0, -62)
-  ctx.lineTo(12, -60)
-  ctx.lineTo(0, -58)
-  ctx.closePath()
-  ctx.fill()
-  ctx.strokeStyle = '#222'
-  ctx.lineWidth = 1.2
-  ctx.beginPath()
-  ctx.arc(0, -56, 5, Math.PI * 0.15, Math.PI * 0.85)
-  ctx.stroke()
-  ctx.fillStyle = '#222'
-  ctx.beginPath()
-  ctx.arc(0, -26, 2.2, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.beginPath()
-  ctx.arc(0, -16, 2.2, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.strokeStyle = '#7a5a3a'
-  ctx.lineWidth = 3
+  ctx.shadowBlur = 0
+
+  ctx.strokeStyle = '#8a6238'
+  ctx.lineWidth = 2.8
   ctx.lineCap = 'round'
   ctx.beginPath()
-  ctx.moveTo(-22, -28)
-  ctx.lineTo(-38, -42)
+  ctx.moveTo(-17, -52)
+  ctx.quadraticCurveTo(-28, -58 - armWave * 20, -40, -48 + armWave * 10)
+  ctx.moveTo(-40, -48 + armWave * 10)
+  ctx.lineTo(-46, -54 + armWave * 8)
+  ctx.moveTo(-40, -48 + armWave * 10)
+  ctx.lineTo(-47, -44)
   ctx.stroke()
   ctx.beginPath()
-  ctx.moveTo(22, -28)
-  ctx.lineTo(38, -42)
+  ctx.moveTo(17, -52)
+  ctx.quadraticCurveTo(30, -60 + armWave * 18, 42, -46 - armWave * 12)
+  ctx.moveTo(42, -46 - armWave * 12)
+  ctx.lineTo(48, -52)
+  ctx.moveTo(42, -46 - armWave * 12)
+  ctx.lineTo(49, -42)
   ctx.stroke()
-  ctx.fillStyle = '#2b2b2b'
-  ctx.fillRect(-10, -88, 20, 18)
+
+  ctx.fillStyle = '#e74c4c'
   ctx.beginPath()
-  ctx.ellipse(0, -70, 16, 4, 0, 0, Math.PI * 2)
+  ctx.ellipse(0, -64, 17, 5.5, 0, 0, Math.PI * 2)
   ctx.fill()
-  ctx.fillStyle = '#d63a3a'
-  ctx.fillRect(-10, -74, 20, 4)
+  ctx.save()
+  ctx.translate(10, -60)
+  ctx.rotate(0.25 + Math.sin(time * 2) * 0.12)
+  ctx.fillStyle = '#e74c4c'
+  snowRoundRect(ctx, -3, 0, 8, 22, 3)
+  ctx.fill()
+  ctx.fillStyle = '#fff'
+  for (let i = 0; i < 3; i++) ctx.fillRect(-2 + i * 3, 18, 1.5, 5)
   ctx.restore()
+  ctx.fillStyle = '#c0392b'
+  ctx.beginPath()
+  ctx.arc(6, -62, 4, 0, Math.PI * 2)
+  ctx.fill()
+
+  ctx.fillStyle = '#2c2c2c'
+  for (const [bx, by, br] of [
+    [0, -48, 2.4],
+    [0, -36, 2.2],
+    [0, -24, 2],
+  ] as const) {
+    ctx.beginPath()
+    ctx.arc(bx, by, br, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
+  ctx.fillStyle = 'rgba(255, 150, 170, 0.45)'
+  ctx.beginPath()
+  ctx.ellipse(-8, -76, 3.2, 2.2, 0, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.beginPath()
+  ctx.ellipse(8, -76, 3.2, 2.2, 0, 0, Math.PI * 2)
+  ctx.fill()
+
+  ctx.fillStyle = '#1a1a1a'
+  ctx.beginPath()
+  ctx.arc(-5, -80, 2.3, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.beginPath()
+  ctx.arc(5, -80, 2.3, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#fff'
+  ctx.beginPath()
+  ctx.arc(-4.2, -80.8, 0.9, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.beginPath()
+  ctx.arc(5.8, -80.8, 0.9, 0, Math.PI * 2)
+  ctx.fill()
+
+  ctx.fillStyle = '#ff8f4a'
+  ctx.beginPath()
+  ctx.moveTo(0, -77)
+  ctx.lineTo(11, -75.5)
+  ctx.lineTo(0, -74)
+  ctx.closePath()
+  ctx.fill()
+  ctx.fillStyle = '#e87430'
+  ctx.beginPath()
+  ctx.arc(0, -75.5, 1.6, 0, Math.PI * 2)
+  ctx.fill()
+
+  ctx.strokeStyle = '#5a4038'
+  ctx.lineWidth = 1.5
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  ctx.arc(0, -73, 5.5, 0.2, Math.PI - 0.2)
+  ctx.stroke()
+
+  // hat sits ON TOP of head (head top ≈ -93.5), not over the face
+  ctx.save()
+  ctx.translate(0, -98)
+  ctx.rotate(-0.1)
+  ctx.fillStyle = '#2a2a2a'
+  // brim
+  ctx.beginPath()
+  ctx.ellipse(0, 6, 16, 3.2, 0, 0, Math.PI * 2)
+  ctx.fill()
+  // crown
+  ctx.fillRect(-7.5, -14, 15, 18)
+  ctx.beginPath()
+  ctx.ellipse(0, -14, 7.5, 2.4, 0, 0, Math.PI * 2)
+  ctx.fill()
+  // red band
+  ctx.fillStyle = '#e74c4c'
+  ctx.fillRect(-7.5, -2, 15, 3.5)
+  // holly
+  ctx.fillStyle = '#3f9d63'
+  ctx.beginPath()
+  ctx.arc(-5.5, -1, 2.4, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.beginPath()
+  ctx.arc(-2.5, -3, 2.1, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#e74c4c'
+  ctx.beginPath()
+  ctx.arc(-4, -1.5, 1.3, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+
+  ctx.globalAlpha = 0.4 + Math.abs(Math.sin(time * 3)) * 0.5
+  ctx.fillStyle = 'rgba(255,255,255,0.85)'
+  ctx.beginPath()
+  ctx.arc(-22, -70, 1.5, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.beginPath()
+  ctx.arc(20, -88, 1.2, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.globalAlpha = 1
+
+  ctx.restore()
+}
+
+function snowRoundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+) {
+  const radius = Math.min(r, w / 2, h / 2)
+  ctx.beginPath()
+  ctx.moveTo(x + radius, y)
+  ctx.arcTo(x + w, y, x + w, y + h, radius)
+  ctx.arcTo(x + w, y + h, x, y + h, radius)
+  ctx.arcTo(x, y + h, x, y, radius)
+  ctx.arcTo(x, y, x + w, y, radius)
+  ctx.closePath()
 }

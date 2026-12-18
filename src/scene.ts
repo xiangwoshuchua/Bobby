@@ -6,6 +6,7 @@ import {
   type SkierState,
 } from './characters'
 import {
+  burstSnowflakes,
   burstSparks,
   createSnow,
   drawSnow,
@@ -15,6 +16,7 @@ import {
   type Snowflake,
   type Spark,
 } from './particles'
+import { loadPhotos, type PhotoPack } from './photos'
 import { ParticleTree } from './tree'
 
 type Snowball = {
@@ -37,6 +39,7 @@ export class ChristmasScene {
   private flakes: Snowflake[] = []
   private sparks: Spark[] = []
   private balls: Snowball[] = []
+  private photos: PhotoPack = { person: null, cat: null }
   private cat: CatState = { x: 0, y: 0, facing: 1, walkPhase: 0, bob: 0 }
   private skier: SkierState = {
     x: 0,
@@ -62,6 +65,7 @@ export class ChristmasScene {
   }
 
   async start() {
+    this.photos = await loadPhotos()
     this.resize()
     window.addEventListener('resize', this.onResize)
     this.canvas.addEventListener('pointerdown', this.onPointerDown)
@@ -136,9 +140,11 @@ export class ChristmasScene {
     const count = Math.round((cssW * cssH) / 11000)
     this.flakes = createSnow(Math.max(80, Math.min(200, count)), this.w, this.h)
 
-    // 豆包布局：树居中偏上
-    const treeH = this.h * 0.72 - this.h * 0.2
-    this.tree.rebuild(this.w / 2, this.h * 0.72, treeH, this.w)
+    // tree base sits in the snow (no dark gap under the spiral)
+    const baseY = this.snowY(this.w / 2) + 2
+    // leave room under title + "--to …" so the star doesn't overlap text
+    const topY = this.h * 0.28
+    this.tree.rebuild(this.w / 2, baseY, baseY - topY, this.w, this.h)
 
     if (this.cat.x === 0) {
       this.cat.x = this.w * 0.2
@@ -208,7 +214,7 @@ export class ChristmasScene {
           vy: (aimY / dist) * 3.1 - 2.2,
           life: 1,
         })
-        this.sparks.push(...burstSparks(this.skier.x + dir * 22, this.skier.y - 66, 12))
+        this.sparks.push(...burstSnowflakes(this.skier.x + dir * 22, this.skier.y - 66, 8))
       }
 
       if (this.skier.throwT <= 0) {
@@ -233,7 +239,11 @@ export class ChristmasScene {
       b.life -= 0.011 * frameDt
       const hit = Math.hypot(b.x - this.cat.x, b.y - (this.cat.y - 12)) < 30 * charScale
       if (hit || b.life <= 0 || b.y > this.groundY + 16) {
-        this.sparks.push(...burstSparks(b.x, Math.min(b.y, this.groundY), hit ? 18 : 12))
+        if (hit) {
+          this.sparks.push(...burstSnowflakes(b.x, Math.min(b.y, this.groundY), 26))
+        } else {
+          this.sparks.push(...burstSnowflakes(b.x, Math.min(b.y, this.groundY), 10))
+        }
         this.balls.splice(i, 1)
       }
     }
@@ -276,10 +286,7 @@ export class ChristmasScene {
     ctx.fill()
     ctx.shadowBlur = 0
 
-    // tree first (behind ground slightly like 豆包 — tree trunk then ground)
-    this.tree.draw(ctx, this.time)
-
-    // snow ground (豆包 snowY curve)
+    // snow first, then tree on top — tree grows out of the snow
     ctx.beginPath()
     ctx.moveTo(0, h)
     ctx.lineTo(0, this.snowY(0))
@@ -300,12 +307,14 @@ export class ChristmasScene {
       ctx.fill()
     }
 
-    const snowScale = Math.min(1.05, w / 380)
-    drawSnowman(ctx, w * 0.8, this.snowY(w * 0.8), snowScale)
+    this.tree.draw(ctx, this.time)
+
+    const snowScale = Math.min(1.15, w / 360)
+    drawSnowman(ctx, w * 0.82, this.snowY(w * 0.82), snowScale, this.time)
 
     const charScale = Math.min(1.25, w / 330)
-    drawSkierGirl(ctx, this.skier, null, charScale)
-    drawRagdollCat(ctx, this.cat, null, charScale)
+    drawSkierGirl(ctx, this.skier, this.photos, charScale)
+    drawRagdollCat(ctx, this.cat, this.photos, charScale)
 
     for (const b of this.balls) {
       ctx.fillStyle = `rgba(255,255,255,${Math.max(0, b.life)})`
