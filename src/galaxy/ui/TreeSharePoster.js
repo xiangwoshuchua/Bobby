@@ -27,7 +27,7 @@ export async function renderTreeSharePoster({
   greeting = '圣诞快乐',
   blessing = { to: '', lines: [] },
   sharerName = '',
-  themeId = 'classicEmerald',
+  themeId = 'pinkGold',
   photoCount = 0,
   shareUrl,
 }) {
@@ -36,7 +36,7 @@ export async function renderTreeSharePoster({
     await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2000))]).catch(() => {});
   }
 
-  const theme = THEMES[themeId] || THEMES.classicEmerald;
+  const theme = THEMES[themeId] || THEMES.pinkGold;
   const accent = theme.accent || '#f9dda0';
   const textColor = theme.textColor || '#f7e4f0';
   const cleanSharer = String(sharerName || '').trim();
@@ -130,7 +130,7 @@ export async function renderTreeSharePoster({
   ctx.textAlign = 'center';
   ctx.fillStyle = accent;
   ctx.font = '600 21px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
-  ctx.fillText('✦  GALAXY CHRISTMAS TREE  ✦', W / 2, cardY + 44);
+  ctx.fillText('✦  小猪波比 · 星河圣诞  ✦', W / 2, cardY + 44);
 
   ctx.save();
   ctx.shadowColor = accent;
@@ -176,7 +176,7 @@ export async function renderTreeSharePoster({
   ctx.fillStyle = '#fff6ee';
   ctx.font = '600 32px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillText(
-    cleanSharer ? `查收「${cleanSharer}」的圣诞树` : '点亮专属星河圣诞树',
+    cleanSharer ? `查收「${cleanSharer}」的圣诞树` : '打开小猪波比的圣诞树',
     396,
     1218,
     W - 456
@@ -185,7 +185,7 @@ export async function renderTreeSharePoster({
   ctx.fillStyle = 'rgba(246, 232, 218, 0.78)';
   ctx.font = '24px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillText(
-    photoCount > 0 ? '旋转赏树 · 星云看照片 · 读冬日祝福' : '旋转赏树 · 赏星河粒子 · 读冬日祝福',
+    photoCount > 0 ? '旋转赏树 · 星云看照片 · 看波比追猫' : '旋转赏树 · 看波比追布偶猫 · 读冬日祝福',
     396,
     1276,
     W - 456
@@ -194,7 +194,7 @@ export async function renderTreeSharePoster({
   ctx.fillStyle = 'rgba(246, 232, 218, 0.56)';
   ctx.font = '21px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillText(
-    photoCount > 0 ? `${theme.name} · 共 ${photoCount} 张星河照片` : `${theme.name} · 专属星河祝福`,
+    photoCount > 0 ? `${theme.name} · 共 ${photoCount} 张波比照片` : `${theme.name} · 小猪波比的冬日祝福`,
     396,
     1324,
     W - 456

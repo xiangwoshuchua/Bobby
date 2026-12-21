@@ -292,7 +292,7 @@ void main() {
     }
   }
 
-  // 4. 点击 / 捏合触发的 3D 星光脉冲波纹
+  // 4. 点击触发的 3D 星光脉冲波纹
   v_rippleBoost = introLead;
   if (u_pulseStrength > 0.001 && kind != 4 && kind != 5 && kind != 12) {
     vec3 diff = p - u_pulseOrigin;

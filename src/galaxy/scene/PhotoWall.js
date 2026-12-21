@@ -332,12 +332,6 @@ export class PhotoWall {
     return bestId || (Number.isFinite(maxDist) ? null : this.items[0].id);
   }
 
-  focusFlipRemaining(photoId) {
-    const item = this.items.find((photo) => photo.id === photoId);
-    if (!item) return 0;
-    return item.isFocused ? FLIP_SECONDS - item.flipTime : FLIP_SECONDS;
-  }
-
   pickAtScreenPoint(camera, ndcX, ndcY, viewportHeight, padding = 0, occlusionDepth = Infinity) {
     if (!this.shouldRender() || Math.abs(ndcX) > 1 || Math.abs(ndcY) > 1) return null;
     camera.updateMatrixWorld();
@@ -440,7 +434,7 @@ export class PhotoWall {
     }
   }
 
-  update(dt, elapsed, camera, mode, focusedId, scatterFactor, introProgress, hoveredId = null) {
+  update(dt, elapsed, camera, mode, focusedId, scatterFactor, introProgress) {
     if (!this.hasVisiblePhotos()) return;
 
     const introReveal = smoothstep(0.68, 0.96, introProgress);
@@ -482,7 +476,6 @@ export class PhotoWall {
 
     for (const item of this.items) {
       const isFocused = mode === 'FOCUS' && item.id === focusedId;
-      const isHovered = mode === 'SCATTER' && item.id === hoveredId;
       const targetScale = isFocused ? 1 : galleryScale;
       const targetOpacity = isFocused ? 1 : (mode === 'FOCUS' ? 0.16 : 1) * scatterReveal * introReveal;
       const targetPos = this._targetPos.copy(item.targetPos);
@@ -530,7 +523,7 @@ export class PhotoWall {
       if (visibleCard) {
         item.photoMat.opacity = item.currentOpacity;
         item.metal.opacity = item.currentOpacity;
-        item.frameMat.opacity += (item.currentOpacity * (isHovered ? 1 : 0.88) - item.frameMat.opacity) * (1 - Math.exp(-dt * 12));
+        item.frameMat.opacity += (item.currentOpacity * 0.88 - item.frameMat.opacity) * (1 - Math.exp(-dt * 12));
         item.sortDepth = isFocused ? -1 : -this._projVec.copy(item.cardGroup.position).applyMatrix4(camera.matrixWorldInverse).z;
         this._sortList.push(item);
         maxOpacity = Math.max(maxOpacity, item.currentOpacity);

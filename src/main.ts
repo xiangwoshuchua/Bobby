@@ -17,18 +17,18 @@ const flakes: Flake[] = []
 function pickCoverSrc() {
   const w = window.innerWidth
   const h = window.innerHeight
-  if (h >= w) return './cover.png'
+  if (h >= w) return './cover.webp'
   const ratio = w / h
   const d10 = Math.abs(ratio - 16 / 10)
   const d9 = Math.abs(ratio - 16 / 9)
-  return d10 <= d9 ? './cover-wide-16x10.png' : './cover-wide-16x9.png'
+  return d10 <= d9 ? './cover-wide-16x10.webp' : './cover-wide-16x9.webp'
 }
 
 function applyCoverArt() {
   const src = pickCoverSrc()
   if (coverArt.getAttribute('src') !== src) coverArt.src = src
   if (coverBg.getAttribute('src') !== src) coverBg.src = src
-  cover.classList.toggle('is-wide', !src.endsWith('cover.png'))
+  cover.classList.toggle('is-wide', !src.endsWith('cover.webp'))
 }
 
 function ensureFlakes(w: number, h: number) {

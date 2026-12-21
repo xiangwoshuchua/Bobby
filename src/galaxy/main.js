@@ -1,11 +1,10 @@
 import './style.css';
 import { Experience } from './scene/Experience.js';
-import { HandController } from './interaction/HandController.js';
 import { Controls } from './ui/Controls.js';
 import { setupMobileLandscape } from './ui/MobileLandscape.js';
 import { SoundEngine } from './audio/SoundEngine.js';
 import { PhotoStore } from './storage/PhotoStore.js';
-import { PixelCast } from './scene/PixelCast.js';
+import { BobCast } from './scene/BobCast.js';
 
 const canvas = document.getElementById('scene');
 const errorOverlay = document.getElementById('webgl-error');
@@ -61,13 +60,11 @@ export async function startGalaxy() {
     onIntroComplete: () => {
       controls?.playIntroPoetry();
       syncPlayback();
-      handController.schedulePreload();
     },
     onFocusChange: (photoId) => {
       controls?.syncModeUI();
       if (photoId) sound.playSfx('flip');
     },
-    onReticleUpdate: (st) => controls?.updateReticle(st),
     onCanvasTap: () => landscape?.toggleControls(),
     onPhotoFireworksChange: (playing, failed) => {
       controls?.syncPhotoFireworksUI(playing, failed);
@@ -76,42 +73,11 @@ export async function startGalaxy() {
     playFireworksWithoutPhotos: (complete) => controls.playFireworksWithoutPhotos(complete),
   });
 
-  const pixelCast = new PixelCast(experience);
-  experience.pixelCast = pixelCast;
-
-  const handController = new HandController({
-    video: document.getElementById('webcam-video'),
-    previewCanvas: document.getElementById('webcam-canvas'),
-    onStateChange: (st) => controls?.handleCamState(st),
-    onGestureLabel: (text, active) => controls?.handleGestureLabel(text, active),
-    onFireworksGesture: () => controls?.startFireworks(),
-    onModeCommand: (mode) => {
-      if (experience.photoFireworks.playing) return;
-      if (mode === 'SCATTER' && experience.mode === 'FOCUS') return;
-      if (experience.mode !== mode) {
-        experience.setMode(mode);
-        controls?.syncModeUI();
-        sound.playSfx(mode === 'SCATTER' ? 'explode' : 'gather');
-      }
-    },
-    hasPhotos: () =>
-      experience.photoWall.hasVisiblePhotos() &&
-      (experience.mode === 'SCATTER' || experience.mode === 'FOCUS'),
-    onPinchGrab: (ndcX, ndcY) => {
-      experience.grabNearestPhoto(ndcX, ndcY, true);
-    },
-    onPinchRelease: () => experience.releasePinchedPhoto(),
-    onPinchSpark: (ndcX, ndcY) => {
-      experience.triggerSparkAtNDC(ndcX, ndcY);
-    },
-    onFrame: (handState, dt) => {
-      experience.applyHandInput(handState, dt);
-    },
-  });
+  const bobCast = new BobCast(experience);
+  experience.bobCast = bobCast;
 
   controls = new Controls({
     experience,
-    handController,
     photoStore,
     sharedTree: null,
     sound,
@@ -131,7 +97,7 @@ export async function startGalaxy() {
     theme: experience.targetTheme.name,
   });
 
-  return { experience, controls, pixelCast };
+  return { experience, controls, bobCast };
 }
 
 export function bootGalaxy() {

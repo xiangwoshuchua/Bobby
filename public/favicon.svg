@@ -1,6 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#102536"/>
-  <path d="M32 10l4.2 8.4L46 20l-7 6.4L41 38l-9-4.8L23 38l2-11.6L18 20l9.8-1.6L32 10z" fill="#ffd369"/>
-  <circle cx="32" cy="46" r="10" fill="#c62828"/>
-  <circle cx="32" cy="46" r="6" fill="#f4ebe0"/>
+  <rect width="64" height="64" rx="14" fill="#1a1020"/>
+  <ellipse cx="32" cy="38" rx="16" ry="14" fill="#f6f0e6"/>
+  <ellipse cx="22" cy="34" rx="7" ry="8" fill="#6a5142"/>
+  <ellipse cx="42" cy="34" rx="7" ry="8" fill="#6a5142"/>
+  <path d="M20 24l4 10h-8z" fill="#6a5142"/>
+  <path d="M44 24l4 10h-8z" fill="#6a5142"/>
+  <circle cx="26" cy="37" r="2.4" fill="#3b8fd4"/>
+  <circle cx="38" cy="37" r="2.4" fill="#3b8fd4"/>
+  <circle cx="32" cy="42" r="1.6" fill="#e39aaa"/>
+  <path d="M18 20c4-8 10-10 14-10s10 2 14 10" stroke="#f2f5f8" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="18" cy="18" r="3" fill="#f3b4c2"/>
+  <circle cx="46" cy="18" r="3" fill="#f3b4c2"/>
 </svg>

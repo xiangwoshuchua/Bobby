@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#071018" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="description" content="写给小猪波比的圣诞祝福：星河圣诞树、像素滑雪女生与布偶猫。" />
+    <meta name="description" content="写给小猪波比的圣诞祝福：星河圣诞树、抱着雪球的女生与海双布偶猫。" />
     <meta name="referrer" content="no-referrer" />
     <title>圣诞快乐 · 小猪波比</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -17,8 +17,8 @@
   <body class="cover-active">
     <div id="app">
       <section class="cover" id="cover" role="button" tabindex="0" aria-label="进入圣诞星河">
-        <img class="cover-art-bg" id="cover-bg" src="./cover.png" alt="" draggable="false" aria-hidden="true" />
-        <img class="cover-art" id="cover-art" src="./cover.png" alt="圣诞快乐 — to 小猪波比" draggable="false" />
+        <img class="cover-art-bg" id="cover-bg" src="./cover.webp" alt="" draggable="false" aria-hidden="true" />
+        <img class="cover-art" id="cover-art" src="./cover.webp" alt="圣诞快乐 — to 小猪波比" draggable="false" />
         <canvas class="cover-snow-layer" id="cover-snow" aria-hidden="true"></canvas>
         <div class="cover-footer">
           <p class="cover-cta">轻点进入星河</p>
@@ -29,7 +29,10 @@
     <div id="galaxy-root" hidden>
       <canvas id="scene" aria-label="3D 星河粒子圣诞树交互画布" tabindex="0"></canvas>
 
-      <h1 id="greeting" class="greeting" title="点击编辑祝福语（Enter 确认）" aria-label="圣诞祝福语，点击可修改">圣诞快乐</h1>
+      <div class="greeting-block" id="greeting-block">
+        <h1 id="greeting" class="greeting" title="点击编辑祝福语（Enter 确认）" aria-label="圣诞祝福语，点击可修改">圣诞快乐</h1>
+        <p class="greeting-to" id="greeting-to">to 小猪波比</p>
+      </div>
 
       <div class="toolbar" role="toolbar" aria-label="圣诞树控制栏">
         <button id="btn-rotate" class="tool-btn icon-btn" title="暂停/继续旋转 (Space)" aria-label="暂停自动旋转">❚❚</button>
@@ -49,10 +52,6 @@
             <option value="high">精细</option>
           </select>
         </label>
-        <button id="btn-cam" class="tool-btn cam-btn" title="开启摄像头手势交互" aria-label="开启或关闭手势控制">
-          <span class="cam-dot" aria-hidden="true"></span>
-          <span>手势</span>
-        </button>
         <button id="btn-photos" class="tool-btn" title="管理交互照片挂件 (G)" aria-label="管理照片挂件">
           <span>照片</span>
           <span id="photo-badge" class="photo-badge hidden">0</span>
@@ -95,40 +94,12 @@
         </div>
       </div>
 
-      <div id="hand-reticle" class="hand-reticle hidden" aria-hidden="true"></div>
-
-      <aside id="cam-hud" class="cam-hud hidden" aria-live="polite">
-        <div class="cam-hud-header">
-          <span class="cam-hud-title">手势交互</span>
-          <div class="cam-hud-actions">
-            <button id="btn-cam-collapse" class="cam-close cam-collapse-btn" title="收起或展开摄像头画面" aria-label="收起摄像头画面">收起</button>
-            <button id="btn-cam-close" class="cam-close" title="关闭摄像头" aria-label="关闭摄像头">×</button>
-          </div>
-        </div>
-        <div class="cam-preview-wrap">
-          <video id="webcam-video" playsinline muted></video>
-          <canvas id="webcam-canvas" width="208" height="156"></canvas>
-        </div>
-        <div id="gesture-badge" class="gesture-badge">准备中…</div>
-        <div id="cam-progress" class="cam-progress hidden" aria-hidden="true">
-          <div id="cam-progress-bar" class="cam-progress-bar"></div>
-        </div>
-        <div id="cam-error" class="cam-error hidden"></div>
-        <div class="gesture-legend">
-          <span>✊ 聚树</span>
-          <span>🖐 星云</span>
-          <span>🤏 抓照/星光</span>
-          <span>👋 旋转/远近缩放</span>
-          <span class="gesture-fireworks">3 → 2 → 1 · 烟花秀</span>
-        </div>
-      </aside>
-
       <input id="photo-input" type="file" accept="image/*" multiple class="hidden" />
 
       <div id="photo-modal" class="photo-modal hidden" role="dialog" aria-modal="true" aria-labelledby="photo-modal-title">
         <div class="photo-modal-card">
           <div class="photo-modal-header">
-            <strong id="photo-modal-title">星河照片挂件</strong>
+            <strong id="photo-modal-title">波比的照片</strong>
             <button id="btn-photo-close" class="cam-close" aria-label="关闭照片管理">×</button>
           </div>
           <div id="photo-edit-actions" class="photo-modal-actions">
@@ -139,7 +110,7 @@
           </div>
           <p id="photo-modal-status" class="photo-modal-tip hidden" role="status"></p>
           <div id="photo-grid" class="photo-grid"></div>
-          <p class="photo-modal-tip">张掌或切换「星云散开」查看照片。捏住可放大，松手放回。也可以点击照片打开，再点击画布返回。</p>
+          <p class="photo-modal-tip">切换「星云散开」查看照片。点击照片可放大，再点击画布返回。</p>
         </div>
       </div>
 
@@ -186,8 +157,8 @@
         </div>
       </div>
 
-      <div id="hint" class="hint">拖拽旋转 · 滚轮缩放 · 点击撒星光 · 看像素女生追猫</div>
-      <div class="brand-mark" aria-hidden="true">✧ 小猪波比 · 星河圣诞 ✧</div>
+      <div id="hint" class="hint">拖拽旋转 · 滚轮缩放 · 点击撒星光 · 看波比追布偶猫</div>
+      <div class="brand-mark" aria-hidden="true">✧ 小猪波比 · 布偶猫 ✧</div>
       <canvas id="blessing-finale" class="blessing-finale" role="img" hidden></canvas>
 
       <div id="webgl-error" class="error-overlay hidden">

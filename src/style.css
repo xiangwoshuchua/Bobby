@@ -6,7 +6,7 @@
   --glass: rgba(10, 22, 34, 0.42);
   --font-display: 'Songti SC', 'STSong', 'SimSun', serif;
   --font-body: 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  /* cover.png from Doubao is ~1152×2047 (portrait ≈ 9:16) */
+  /* cover.webp is 1152×2047 (portrait ≈ 9:16) */
   --cover-ratio: 1152 / 2047;
   --safe-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
   --safe-top: max(0.5rem, env(safe-area-inset-top, 0px));
