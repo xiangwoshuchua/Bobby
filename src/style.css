@@ -4,8 +4,8 @@
   --ink-soft: rgba(244, 240, 232, 0.78);
   --gold: #ffd369;
   --glass: rgba(10, 22, 34, 0.42);
-  --font-display: 'ZCOOL XiaoWei', 'Noto Serif SC', serif;
-  --font-body: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-display: 'Songti SC', 'STSong', 'SimSun', serif;
+  --font-body: 'PingFang SC', 'Microsoft YaHei', sans-serif;
   /* cover.png from Doubao is ~1152×2047 (portrait ≈ 9:16) */
   --cover-ratio: 1152 / 2047;
   --safe-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
@@ -98,6 +98,26 @@ body {
   box-shadow: 0 12px 48px rgba(0, 0, 0, 0.35);
   user-select: none;
   -webkit-user-drag: none;
+}
+
+.cover.is-wide .cover-art-bg {
+  display: none;
+}
+
+.cover.is-wide .cover-art {
+  aspect-ratio: auto;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#galaxy-root[hidden] {
+  display: none !important;
 }
 
 .cover-snow-layer {
@@ -261,7 +281,7 @@ body {
 
 /* Landscape phone / car / wide desktop: keep full portrait art, side blur bars OK */
 @media (orientation: landscape) {
-  .cover-art {
+  .cover:not(.is-wide) .cover-art {
     width: auto;
     height: min(100dvh - 1rem, 100%);
     max-height: calc(100dvh - 1rem);

@@ -1,6 +1,8 @@
 # 圣诞快乐 · 小猪波比
 
-写给「小猪波比」的互动圣诞页：夜雪、小屋暖光、圣诞树、雪人，以及追着海豹重点色长毛猫的滑雪女生。点击屏幕会绽放星火。
+写给「小猪波比」的互动圣诞页：先看封面，再进入星河粒子圣诞树。场景里有可切换主题、照片挂件、祝福编辑、音乐，以及会走路、扔雪球的像素女生和布偶猫。
+
+星河粒子树的视觉与交互参考了开源项目 [Galaxy Christmas Tree](https://github.com/zwxll/galaxy-christmas-tree)（作者抖音号 `Vvxxx1223`）。本页在其基础上做成小猪波比专属版本。
 
 ## 本地运行
 
@@ -9,31 +11,25 @@ npm install
 npm run dev
 ```
 
-浏览器打开终端里提示的本地地址（默认 `http://127.0.0.1:3847`）。
+浏览器打开 `http://127.0.0.1:3847`。
 
-## 换成你的照片
+## 封面图
 
-把照片放到 `public/photos/`：
+- 手机竖屏：`public/cover.png`
+- 接近 16:10 的横屏（如小米 SU7 中控）：`public/cover-wide-16x10.png`
+- 接近 16:9 的横屏（常见电脑）：`public/cover-wide-16x9.png`
 
-- `person.jpg`（或 `.png` / `.webp`）→ 女生脸
-- `cat.jpg`（或 `.png` / `.webp`）→ 猫脸
+## 发布到 Netlify
 
-改祝福文案：编辑 `src/config.ts`。
+站点：https://porketbob.netlify.app/
 
-## 发布到 GitLab（生成访问链接）
+仓库已包含 `netlify.toml`。把本仓库接到 Netlify 后：
 
-1. 在 GitLab 新建空项目（例如 `christmas-bobo`）。
-2. 把本仓库推上去：
+- Build command: `npm run build`
+- Publish directory: `dist`
+- Node: 22
 
-```bash
-git remote add gitlab https://gitlab.com/<你的用户名>/<项目名>.git
-git push -u gitlab main
-```
-
-3. 仓库里已有 `.gitlab-ci.yml`，推送后 GitLab Pages 会自动构建。
-4. 在 GitLab：**Settings → Pages** 查看公开链接（形如 `https://<user>.gitlab.io/<project>/`）。
-
-若 Pages 挂在子路径下打不开静态资源，本项目已使用相对路径 `base: './'`，一般无需再改。
+也可本地构建后把 `dist/` 拖到 Netlify 发布。
 
 ## 构建
 
@@ -41,5 +37,3 @@ git push -u gitlab main
 npm run build
 npm run preview
 ```
-
-产物在 `dist/`，也可把 `dist/` 内容丢到任意静态托管。
