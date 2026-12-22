@@ -177,7 +177,7 @@ export class Experience {
   }
 
   _defaultDistance() {
-    return this._isPortraitPhone() ? 19.6 : 20.2;
+    return this._isPortraitPhone() ? 19.6 : 18.9;
   }
 
   _initRenderer() {

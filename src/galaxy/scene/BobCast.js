@@ -117,7 +117,7 @@ export class BobCast {
       aspect: 530 / 622,
       basePath: './sprites/girl',
       targetPoints: this.mobile ? 16000 : 46000,
-      depth: 0.42,
+      depth: 0.14,
       seed: 1207,
     });
     this.cat = new PixelCloudActor({
@@ -126,7 +126,7 @@ export class BobCast {
       aspect: 526 / 372,
       basePath: './sprites/cat',
       targetPoints: this.mobile ? 4500 : 11000,
-      depth: 0.18,
+      depth: 0.06,
       seed: 3311,
     });
     this.girlZ = this.mobile ? -3.1 : -2.9;

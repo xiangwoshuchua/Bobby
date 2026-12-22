@@ -269,7 +269,7 @@ export class PixelCloudActor {
     if (pixelScale) this.shared.u_pixelScale.value = pixelScale;
     this.shared.u_bob.value = this.bobAmount * Math.sin(elapsed * 7.4);
 
-    if (this.mix < 1) this.mix = Math.min(1, this.mix + dt / 0.045);
+    if (this.mix < 1) this.mix = Math.min(1, this.mix + dt / 0.022);
     const cur = this.frames[this.cur];
     const prev = this.mix < 1 ? this.frames[this.prev] : null;
 
