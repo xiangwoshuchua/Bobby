@@ -134,7 +134,7 @@ export class Experience {
     this.pitch = 0.20;
     this.distance = baseDist * 1.22;
     this.targetYaw = -Math.PI / 2;
-    this.targetPitch = 0.36;
+    this.targetPitch = 0.10;
     this.targetDistance = baseDist;
     this.lastPortrait = this._isPortraitPhone();
 
@@ -177,7 +177,7 @@ export class Experience {
   }
 
   _defaultDistance() {
-    return this._isPortraitPhone() ? 22.0 : 23.0;
+    return this._isPortraitPhone() ? 19.6 : 20.2;
   }
 
   _initRenderer() {
@@ -447,7 +447,7 @@ export class Experience {
   resetView() {
     this.focusedPhotoId = null;
     this.targetYaw = -Math.PI / 2;
-    this.targetPitch = 0.36;
+    this.targetPitch = 0.10;
     this.targetDistance = this._defaultDistance();
     this.setMode('TREE');
   }
@@ -465,7 +465,7 @@ export class Experience {
     this.pitch = 0.20;
     this.distance = baseDist * 1.22;
     this.targetYaw = -Math.PI / 2;
-    this.targetPitch = 0.36;
+    this.targetPitch = 0.10;
     this.targetDistance = baseDist;
     this.onIntroStart();
   }
