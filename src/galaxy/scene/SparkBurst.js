@@ -86,7 +86,7 @@ export class SparkBurst {
   }
 
   trigger(worldPos, sparkColors) {
-    const count = 90;
+    const count = 64;
     for (let i = 0; i < count; i++) {
       const idx = this.cursor;
       this.cursor = (this.cursor + 1) % POOL_SIZE;
@@ -98,7 +98,7 @@ export class SparkBurst {
 
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
-      const speed = 1.6 + Math.random() * 4.2;
+      const speed = 1.0 + Math.random() * 2.0;
       this.velocities[i3] = Math.sin(phi) * Math.cos(theta) * speed;
       this.velocities[i3 + 1] = Math.cos(phi) * speed * 0.85 + 0.85;
       this.velocities[i3 + 2] = Math.sin(phi) * Math.sin(theta) * speed;
@@ -108,9 +108,9 @@ export class SparkBurst {
       this.colors[i3 + 1] = c[1];
       this.colors[i3 + 2] = c[2];
 
-      this.sizes[idx] = 0.20 + Math.random() * 0.34;
+      this.sizes[idx] = 0.15 + Math.random() * 0.17;
       this.ages[idx] = 0;
-      this.maxAges[idx] = 0.75 + Math.random() * 0.85;
+      this.maxAges[idx] = 0.55 + Math.random() * 0.45;
       this.lives[idx] = 1.0;
     }
 

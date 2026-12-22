@@ -446,6 +446,58 @@ option {
   display: none !important;
 }
 
+/* ---------- 像素雪地场景（第三入口，全屏覆盖） ---------- */
+.snow-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: #060b16;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+
+.snow-layer.is-open {
+  opacity: 1;
+}
+
+.snow-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #060b16;
+}
+
+.snow-close {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  z-index: 901;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: #dbe7ff;
+  cursor: pointer;
+  background: rgba(10, 18, 34, 0.72);
+  border: 1px solid rgba(180, 205, 255, 0.28);
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.snow-close:hover {
+  background: rgba(24, 38, 66, 0.86);
+  border-color: rgba(200, 220, 255, 0.5);
+}
+
+.snow-close:active {
+  transform: scale(0.97);
+}
+
 .tool-btn:focus-visible,
 select:focus-visible,
 .theme-dot:focus-visible,
@@ -674,6 +726,11 @@ select:focus-visible,
     right: calc(12px + var(--view-safe-right));
     background: rgba(14, 10, 20, 0.36);
   }
+}
+
+.hint.is-empty {
+  opacity: 0 !important;
+  pointer-events: none;
 }
 
 .hint.is-toast {
@@ -1070,6 +1127,21 @@ a.tool-btn {
   pointer-events: none;
 }
 
+.poetry-doodle {
+  display: block;
+  width: clamp(54px, calc(4.6 * var(--view-w)), 70px);
+  margin: 12px 0 0 -2px;
+  color: rgba(255, 236, 200, 0.72);
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
+  opacity: 0;
+  transform: rotate(-4deg);
+  transition: opacity 0.6s ease 0.25s;
+}
+
+.intro-poetry.is-visible .poetry-doodle {
+  opacity: 1;
+}
+
 .poetry-to {
   font-family: "STKaiti", "Kaiti SC", "KaiTi", "Songti SC", "STSong", "FangSong", "Noto Serif SC", Georgia, serif;
   font-style: normal;
@@ -1079,6 +1151,11 @@ a.tool-btn {
   text-shadow: var(--greeting-shadow);
   margin-bottom: 14px;
   letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.poetry-to:empty {
+  display: none;
 }
 
 .poetry-lines {
@@ -1094,6 +1171,44 @@ a.tool-btn {
 .intro-poetry.poetry-font-ready .poetry-to,
 .intro-poetry.poetry-font-ready .poetry-lines {
   font-family: "Long Cang", "STKaiti", "Kaiti SC", "KaiTi", "Songti SC", "STSong", "FangSong", "Noto Serif SC", Georgia, serif;
+}
+
+/* 猫爪火漆印：信纸右下角压一枚爪印封蜡 */
+.poetry-seal {
+  position: absolute;
+  right: -13px;
+  bottom: -15px;
+  width: clamp(44px, calc(4.8 * var(--view-w)), 62px);
+  aspect-ratio: 1 / 1;
+  opacity: 0;
+  transform: rotate(-9deg) scale(0.6);
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.55));
+  pointer-events: none;
+}
+
+.poetry-seal svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.intro-poetry.is-visible .poetry-seal {
+  animation: poetry-seal-stamp 0.6s cubic-bezier(0.22, 1.4, 0.45, 1) 0.32s forwards;
+}
+
+@keyframes poetry-seal-stamp {
+  0% {
+    opacity: 0;
+    transform: rotate(-17deg) scale(1.45);
+  }
+  65% {
+    opacity: 1;
+    transform: rotate(-8deg) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-9deg) scale(1);
+  }
 }
 
 .poetry-line {

@@ -118,4 +118,9 @@ cover.addEventListener('keydown', (e) => {
   }
 })
 
+// 带 ?auto=1 时跳过封面直接进星河（方便调试与固定屏保式入口）
+if (new URLSearchParams(location.search).has('auto')) {
+  window.setTimeout(() => void enterScene(), 300)
+}
+
 coverArt.alt = `${greeting.title} — to ${greeting.to}`

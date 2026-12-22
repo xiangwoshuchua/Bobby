@@ -41,6 +41,7 @@
           <span id="mode-label">星云散开</span>
         </button>
         <button id="btn-photo-fireworks" class="tool-btn" type="button" aria-pressed="false">烟花秀</button>
+        <button id="btn-snow" class="tool-btn" type="button" title="进入像素雪地场景" aria-label="进入像素雪地场景">雪地</button>
         <div class="divider" aria-hidden="true"></div>
         <div id="theme-group" class="theme-group" role="group" aria-label="主题配色切换"></div>
         <div class="divider mobile-break" aria-hidden="true"></div>
@@ -91,6 +92,45 @@
         <div id="poetry-letter" class="poetry-letter" title="点击编辑祝福文字">
           <div id="poetry-to" class="poetry-to"></div>
           <div id="poetry-lines" class="poetry-lines"></div>
+          <div id="poetry-doodle" class="poetry-doodle" aria-hidden="true">
+            <svg viewBox="0 0 64 74" role="presentation" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M32 3.2 L33.6 7.2 L37.8 7.6 L34.6 10.3 L35.5 14.4 L32 12.2 L28.5 14.4 L29.4 10.3 L26.2 7.6 L30.4 7.2 Z" />
+              <path d="M32 17.4 L41.9 27.4" />
+              <path d="M32 17.4 L22.1 27.4" />
+              <path d="M32 26 L46.9 38.6" />
+              <path d="M32 26 L17.1 38.6" />
+              <path d="M32 35.4 L52.4 52.6 Q43.4 57.4 32 53.8 Q20.6 57.4 11.6 52.6 Z" />
+              <circle cx="27.4" cy="45.6" r="1.35" fill="currentColor" stroke="none" />
+              <circle cx="36.6" cy="45.6" r="1.35" fill="currentColor" stroke="none" />
+              <path d="M27.8 49.6 Q32 53 36.2 49.6" />
+              <path d="M27.2 54 L24.8 64.4" />
+              <path d="M36.8 54 L39.2 64.4" />
+              <path d="M23.2 64.6 L26.6 64.8" />
+              <path d="M37.4 64.8 L40.8 64.6" />
+            </svg>
+          </div>
+          <div id="poetry-seal" class="poetry-seal" aria-hidden="true">
+            <svg viewBox="0 0 100 100" role="presentation">
+              <defs>
+                <radialGradient id="sealWax" cx="34%" cy="28%" r="78%">
+                  <stop offset="0%" stop-color="#d1564a" />
+                  <stop offset="52%" stop-color="#a52d29" />
+                  <stop offset="100%" stop-color="#65181b" />
+                </radialGradient>
+              </defs>
+              <circle cx="50" cy="50" r="46" fill="url(#sealWax)" />
+              <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,196,168,0.30)" stroke-width="1.4" />
+              <circle cx="50" cy="50" r="34.5" fill="none" stroke="rgba(48,8,10,0.28)" stroke-width="1.8" />
+              <ellipse cx="50" cy="42" rx="30" ry="26" fill="rgba(255,206,180,0.10)" />
+              <g fill="rgba(56,8,10,0.62)">
+                <ellipse cx="50" cy="64" rx="17" ry="13" />
+                <ellipse cx="30" cy="44" rx="8" ry="10.5" transform="rotate(-18 30 44)" />
+                <ellipse cx="43.5" cy="34" rx="7.2" ry="9.6" />
+                <ellipse cx="56.5" cy="34" rx="7.2" ry="9.6" />
+                <ellipse cx="70" cy="44" rx="8" ry="10.5" transform="rotate(18 70 44)" />
+              </g>
+            </svg>
+          </div>
         </div>
       </div>
 
@@ -166,6 +206,11 @@
         <p id="webgl-error-text">请使用支持 WebGL 的浏览器，并开启硬件加速。</p>
         <div id="share-fallback" class="hidden"></div>
       </div>
+    </div>
+
+    <div id="snow-layer" class="snow-layer hidden" aria-hidden="true">
+      <iframe id="snow-frame" class="snow-frame" title="像素雪地场景" allow="autoplay"></iframe>
+      <button id="btn-snow-close" class="snow-close" type="button" title="返回星河 (Esc)">← 返回星河</button>
     </div>
 
     <script type="module" src="/src/main.ts"></script>

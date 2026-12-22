@@ -99,7 +99,7 @@ export class Experience {
       Math.min(window.innerWidth, window.innerHeight) < 650;
 
     this.quality = this.mobile ? 'low' : 'medium';
-    this.themeId = 'pinkGold';
+    this.themeId = 'classicEmerald';
     this.targetTheme = THEMES[this.themeId];
 
     this.lerpState = {
@@ -120,7 +120,9 @@ export class Experience {
     this.fireworkCountdown = false;
     this.autoRotate = true;
 
-    this.introDuration = 3.6;
+    // ?fast=1 时直接跳过开场（车载/屏保场景不必每次都等 3.6 秒运镜）
+    const fastStart = typeof location !== 'undefined' && /[?&]fast=1/.test(location.search);
+    this.introDuration = fastStart ? 0.02 : 3.6;
     this.introElapsed = 0;
     this.introProgress = 0;
     this.introStarBurstDone = false;
@@ -139,6 +141,7 @@ export class Experience {
     this.elapsed = 0;
     this.lastTs = 0;
     this.active = true;
+    this.contextLost = false;
     this.rafId = 0;
     this.renderW = 0;
     this.renderH = 0;
@@ -624,16 +627,21 @@ export class Experience {
   }
 
   _updateCamera(frameTree = true) {
+    // 角色是一张竖着的平面贴片：镜头一旦仰得太高，从头顶看就只剩一条/一团。
+    // 所以把俯仰角卡在 0.72 弧度（约 41°）以内，怎么拖都不会跑到树顶往下看。
+    this.targetPitch = clamp(this.targetPitch, -0.08, 0.72);
+    this.pitch = clamp(this.pitch, -0.08, 0.72);
     const cp = Math.cos(this.pitch);
     const sp = Math.sin(this.pitch);
     const cy = Math.cos(this.yaw);
     const sy = Math.sin(this.yaw);
 
-    const targetY = this._isPortraitPhone() ? 5.15 : 4.25;
     const wide = frameTree && !this.mobile && window.innerWidth > 820
       ? clamp((this.camera.aspect - 1.1) / 0.45, 0, 1)
       : 0;
-    const distance = this.distance / (1 + 0.12 * wide * (1 - this.scatterFactor));
+    const targetY = this._isPortraitPhone() ? 5.15 : 4.25 - 0.22 * wide;
+    // 横屏稍微退一点，给树顶和前景角色留出气口
+    const distance = this.distance * (1 - 0.06 * wide * (1 - this.scatterFactor));
     this.camera.position.set(
       distance * cp * cy,
       targetY + distance * sp,
@@ -737,6 +745,7 @@ export class Experience {
     this._onContextLost = (e) => {
       e.preventDefault();
       this.active = false;
+      this.contextLost = true;
       this.onError('图形上下文丢失，请刷新页面重新加载星河。');
     };
     this.canvas.addEventListener('webglcontextlost', this._onContextLost);
@@ -773,7 +782,7 @@ export class Experience {
         const yawDir = e.pointerType === 'touch' || this.mobile ? 1 : -1;
         const rotated = isLandscapeRotated();
         this.targetYaw += (rotated ? dy : dx) * 0.0065 * yawDir;
-        this.targetPitch = clamp(this.targetPitch + (rotated ? -dx : dy) * 0.0048, -0.08, 1.12);
+        this.targetPitch = clamp(this.targetPitch + (rotated ? -dx : dy) * 0.0048, -0.08, 0.72);
       } else if (this.dragging.size === 2) {
         const pts = [...this.dragging.values()];
         const d = Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]);
@@ -893,7 +902,7 @@ export class Experience {
         this.scatterFactor,
         this.introProgress
       );
-      this.bobCast?.update(dt, this.elapsed, this.camera, this.mode, this.introProgress, this.scatterFactor);
+      this.bobCast?.update(dt, this.elapsed, this.camera, this.mode, this.introProgress, this.scatterFactor, pixelScale);
       this._renderFrame();
       if (!this._firstFrameRendered) {
         this._firstFrameRendered = true;
@@ -911,6 +920,21 @@ export class Experience {
       }
     };
     this.rafId = requestAnimationFrame(tick);
+  }
+
+  // 暂停/恢复渲染循环（进入 2D 雪地场景时停掉 3D，省电也省 GPU）
+  pause() {
+    if (!this.active) return;
+    this.active = false;
+    cancelAnimationFrame(this.rafId);
+    this.rafId = 0;
+  }
+
+  resume() {
+    if (this.active || this.contextLost) return;
+    this.active = true;
+    this.lastTs = 0;
+    this._startLoop();
   }
 
   dispose() {

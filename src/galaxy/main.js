@@ -1,6 +1,7 @@
 import './style.css';
 import { Experience } from './scene/Experience.js';
 import { Controls } from './ui/Controls.js';
+import { SnowScene } from './ui/SnowScene.js';
 import { setupMobileLandscape } from './ui/MobileLandscape.js';
 import { SoundEngine } from './audio/SoundEngine.js';
 import { PhotoStore } from './storage/PhotoStore.js';
@@ -75,6 +76,60 @@ export async function startGalaxy() {
 
   const bobCast = new BobCast(experience);
   experience.bobCast = bobCast;
+  if (import.meta.env.VITE_DEBUG_CAST) {
+    const dbg = document.createElement('pre');
+    dbg.id = '__dbg';
+    dbg.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99999;font:11px/1.4 monospace;color:#7fffbf;pointer-events:none;white-space:pre';
+    document.body.appendChild(dbg);
+    setInterval(() => {
+      if (location.search.includes('skip')) {
+        experience.introElapsed = Math.max(experience.introElapsed, experience.introDuration * 1.05);
+      }
+      const zm = /zoom=([\d.]+)/.exec(location.search);
+      if (zm) {
+        experience.distance = +zm[1];
+        experience.targetDistance = +zm[1];
+        experience.pitch = 0.16;
+        experience.targetPitch = 0.16;
+        experience.autoRotate = false;
+      }
+      if (location.search.includes('bare')) {
+        experience.treeParticles.group.visible = false;
+        experience.ribbonMesh.mesh.visible = false;
+      }
+      if (location.search.includes('up')) {
+        bobCast.girl.mesh.position.y = 4.6;
+        bobCast.cat.mesh.position.y = 3.9;
+      }
+      const cam = experience.camera;
+      const g = bobCast.girl.mesh;
+      const c = bobCast.cat.mesh;
+      const V = g.position.constructor;
+      const pg = new V(g.position.x, g.position.y + 1.1, g.position.z).project(cam);
+      const pc = new V(c.position.x, c.position.y + 0.5, c.position.z).project(cam);
+      dbg.textContent = JSON.stringify({
+        intro: +experience.introProgress.toFixed(2),
+        mode: experience.mode,
+        scat: +experience.scatterFactor.toFixed(2),
+        mobile: experience.mobile,
+        aspect: +cam.aspect.toFixed(2),
+        castV: bobCast.visible,
+        grpV: bobCast.group.visible,
+        op: +bobCast.opacity.toFixed(2),
+        cam: [cam.position.x, cam.position.y, cam.position.z].map((v) => +v.toFixed(1)),
+        girl: [g.position.x, g.position.y, g.position.z].map((v) => +v.toFixed(2)),
+        gScale: [+g.scale.x.toFixed(2), +g.scale.y.toFixed(2)],
+        gMap: g.material.map?.image ? `${g.material.map.image.width}x${g.material.map.image.height}` : 'none',
+        gOp: +g.material.opacity.toFixed(2),
+        gFrame: bobCast.girl.frame,
+        gLoaded: bobCast.girl.loaded,
+        gNdc: [+pg.x.toFixed(2), +pg.y.toFixed(2), +pg.z.toFixed(3)],
+        cNdc: [+pc.x.toFixed(2), +pc.y.toFixed(2), +pc.z.toFixed(3)],
+        snow: bobCast.snow.group.visible,
+        charms: bobCast.charms.visible,
+      });
+    }, 400);
+  }
 
   controls = new Controls({
     experience,
@@ -97,7 +152,30 @@ export async function startGalaxy() {
     theme: experience.targetTheme.name,
   });
 
-  return { experience, controls, bobCast };
+  // 第三个场景入口：像素雪地（?snow=1 可直接落地）
+  const snowScene = new SnowScene({ experience });
+  if (new URLSearchParams(location.search).has('snow')) {
+    window.setTimeout(() => snowScene.open(), 600);
+  }
+
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) {
+    window.__porket = { experience, controls, snowScene };
+    // 帧率读数只在带 ?debug=1 时显示，正常浏览不出现
+    if (new URLSearchParams(location.search).has('debug')) {
+      const hud = document.createElement('div');
+      hud.style.cssText =
+        'position:fixed;left:8px;bottom:8px;z-index:99;font:12px/1.5 ui-monospace,monospace;' +
+        'color:#ffe6b0;background:rgba(0,0,0,.45);padding:4px 8px;border-radius:8px;pointer-events:none';
+      document.body.appendChild(hud);
+      window.setInterval(() => {
+        const b = experience.bobCast;
+        hud.textContent =
+          `fps ${experience.currentFps} | frame ${b?.girl?.cur} | throw ${(b?.throwT || 0).toFixed(2)} | phi ${(b?.phi || 0).toFixed(2)} | op ${(b?.opacity || 0).toFixed(2)}`;
+      }, 400);
+    }
+  }
+
+  return { experience, controls, bobCast, snowScene };
 }
 
 export function bootGalaxy() {

@@ -11,16 +11,14 @@ import {
 } from './MobileLandscape.js';
 
 const GREETING_STORAGE_KEY = 'bobo_tree_greeting';
-const BLESSING_STORAGE_KEY = 'bobo_tree_blessing';
+const BLESSING_STORAGE_KEY = 'bobo_tree_letter_v2';
 const DEFAULT_GREETING = '圣诞快乐';
 
 const DEFAULT_BLESSING = {
-  to: 'TO: 小猪波比',
+  to: '',
   lines: [
-    '圣诞快乐！',
-    '雪地里，她笑着追着那只穿红衣的布偶猫。',
-    '愿这个冬天温暖、平安、闪闪发光。',
-    '愿你被爱包围，眉目舒展，顺问冬安。',
+    '女巫使用了解药',
+    '今晚是平安夜',
   ],
   sender: '',
   fireworkText: '圣诞快乐',
@@ -340,6 +338,7 @@ export class Controls {
         schedule(() => {
           this.poetryToEl.textContent = toChars.slice(0, i + 1).join('');
           this.poetryToEl.appendChild(cursor);
+          this.sound?.playTypeTick?.();
         }, t);
         t += 36;
       });
@@ -361,6 +360,7 @@ export class Controls {
         schedule(() => {
           lineDiv.textContent = chars.slice(0, ci + 1).join('');
           lineDiv.appendChild(cursor);
+          this.sound?.playTypeTick?.();
         }, t);
         t += 38;
       });
@@ -424,15 +424,9 @@ export class Controls {
       this.viewportW = this.experience.canvas.clientWidth || window.innerWidth;
       this.viewportH = this.experience.canvas.clientHeight || window.innerHeight;
       if (!this.hintEl || this.hintEl.classList.contains('is-toast')) return;
-      const compact = this.experience.mobile || this.viewportW <= 820;
-      if (compact) {
-        this.hintEl.textContent = this.shared
-          ? '单指旋转 · 双指缩放 · 点击撒星光/照片'
-          : '单指旋转 · 双指缩放 · 看波比追布偶猫';
-      } else {
-        this.hintEl.textContent =
-          '拖拽旋转 · 滚轮缩放 · 点击撒星光 · 看波比追布偶猫';
-      }
+      // 操作提示文字不再展示（只保留临时 toast，比如音乐未解锁、全屏不支持）
+      this.hintEl.textContent = '';
+      this.hintEl.classList.add('is-empty');
     };
     this._updateHintText();
     window.addEventListener('resize', this._updateHintText);
@@ -443,6 +437,7 @@ export class Controls {
     clearTimeout(this._hintTipTimer);
     this._autoplayHintActive = false;
     this.hintEl.textContent = message;
+    this.hintEl.classList.remove('is-empty');
     this.hintEl.classList.add('is-toast');
     this._hintTipTimer = setTimeout(() => {
       this._autoplayHintActive = false;

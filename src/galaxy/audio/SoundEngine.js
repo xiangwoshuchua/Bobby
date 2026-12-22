@@ -50,6 +50,8 @@ export class SoundEngine {
     this._lastLiftMs = 0;
     this.lastSparkMs = 0;
     this.sparkIndex = 0;
+    this.lastTypeTickMs = 0;
+    this.typeTickIndex = 0;
     this._iosHtmlAudio = null;
   }
 
@@ -502,6 +504,17 @@ export class SoundEngine {
     this.lastSparkMs = nowMs;
     const scale = [1046.5, 1174.66, 1318.51, 1567.98, 1760.0];
     this.playBellNote(scale[this.sparkIndex++ % scale.length], 0.28, 0.08, 0, this.sfxGain);
+  }
+
+  // 祝福信逐字打出时的一记极轻铃铛（替代打字机的“哒”）
+  playTypeTick() {
+    if (!this.enabled || this.suspendedByPage || !this.ctx || this.ctx.state !== 'running' || !this.sfxGain) return;
+    const nowMs = globalThis.performance?.now?.() ?? Date.now();
+    if (nowMs - this.lastTypeTickMs < 45) return;
+    this.lastTypeTickMs = nowMs;
+    const notes = [2093, 2349.3, 2637, 2793.8];
+    const freq = notes[this.typeTickIndex++ % notes.length];
+    this.playBellNote(freq, 0.09, 0.055, 0, this.sfxGain);
   }
 
   markSceneReady() {
