@@ -1,8 +1,8 @@
 const BURST_SECONDS = 1.70;
-// 文字：0 → 3s 从左到右逐颗点亮；3 → 6s 全部亮着停留；6 → 7s 淡出
-const TEXT_GROW = 3.0;
-const TEXT_HOLD = 3.0;
-const TEXT_OUT = 1.0;
+// 文字：0 → 1.8s 从左到右逐颗点亮；1.8 → 3.4s 停留；3.4 → 4.3s 淡出
+const TEXT_GROW = 1.8;
+const TEXT_HOLD = 1.6;
+const TEXT_OUT = 0.9;
 const TEXT_SECONDS = TEXT_GROW + TEXT_HOLD + TEXT_OUT;
 const TEXT_DOT_SECONDS = 0.55;
 const CENTER_BURST_START = 2.36;
@@ -309,11 +309,11 @@ export class BlessingFinale {
       makeBurst(0.105, 0.51, 1.47, '#b9caff', blue, 0.69),
       makeBurst(0.89, 0.55, 1.67, '#f2bdff', pearl, 0.81),
     ];
-    // 文字停留的那 3 秒里补两朵小烟花，别让画面空掉
+    // 文字停留的那几秒里补两朵小烟花，别让画面空掉
     if (!reduced && !standalone) {
       bursts.push(
-        makeBurst(0.20, 0.22, 4.45, '#ffc877', amber, 0.62),
-        makeBurst(0.82, 0.31, 5.55, '#b9caff', blue, 0.58),
+        makeBurst(0.20, 0.22, 2.55, '#ffc877', amber, 0.62),
+        makeBurst(0.82, 0.31, 3.25, '#b9caff', blue, 0.58),
       );
     }
     const centerBurst = reduced ? null : makeBurst(
