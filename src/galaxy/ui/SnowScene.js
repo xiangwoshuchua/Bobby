@@ -1,16 +1,30 @@
 /**
- * 像素雪地场景入口。
+ * 像素雪地场景入口 + 转场。
  *
- * 雪地是纯 2D Canvas 的独立页面（public/snow/index.html），这里只负责：
+ * 雪地是纯 2D Canvas 的独立页面（public/snow/index.html），这里负责：
  * - 工具栏按钮开合、ESC / 返回按钮退出；
+ * - 进雪地时先抓一张 3D 冻结帧盖在 iframe 上（C），等雪地跑起来再用
+ *   从雪花按钮位置扩散的圆孔（D，mask-image）把它化开；
  * - 打开时停掉 3D 渲染循环（省 GPU、避免两套动画抢帧）；
  * - 关闭时卸载 iframe，避免它在后台继续跑动画。
  */
+import { transitionFx } from './transitionFx.js';
+
+const MASK_SUPPORTED =
+  typeof CSS !== 'undefined' &&
+  typeof CSS.supports === 'function' &&
+  (CSS.supports('mask-image', 'radial-gradient(circle, #000, transparent)') ||
+    CSS.supports('-webkit-mask-image', 'radial-gradient(circle, #000, transparent)'));
+
 export class SnowScene {
   constructor({ experience }) {
     this.experience = experience;
     this.isOpen = false;
     this.loaded = false;
+    this.frameReady = false;
+    this.snapEl = null;
+    this.irisRAF = 0;
+    this.prefetched = false;
 
     this.btn = document.getElementById('btn-snow');
     this.layer = document.getElementById('snow-layer');
@@ -41,6 +55,20 @@ export class SnowScene {
 
     // iframe 内也能用 ESC 退出：雪地页同源，直接挂监听
     this.frame?.addEventListener('load', () => this._bindFrameKeys());
+
+    this._prefetchSoon();
+  }
+
+  /** 只把雪地 HTML 拉进 HTTP 缓存，不真的跑 iframe（省电也省 GPU） */
+  _prefetchSoon() {
+    const run = () => {
+      if (this.prefetched || this.loaded) return;
+      this.prefetched = true;
+      fetch(this._src(), { cache: 'force-cache', credentials: 'same-origin' }).catch(() => {});
+    };
+    const idle = window.requestIdleCallback;
+    if (typeof idle === 'function') idle(run, { timeout: 4500 });
+    else window.setTimeout(run, 2200);
   }
 
   _bindFrameKeys() {
@@ -63,31 +91,55 @@ export class SnowScene {
     if (this.isOpen) return;
     this.isOpen = true;
 
-    if (this.layer) {
-      this.layer.classList.remove('hidden', 'is-open');
-      // 强制一次重排，让淡入过渡生效
-      void this.layer.offsetWidth;
-      this.layer.classList.add('is-open');
-      this.layer.setAttribute('aria-hidden', 'false');
-    }
-    if (this.frame && !this.loaded) {
-      this.frame.src = this._src();
-      this.loaded = true;
-    }
-
     this.btn?.classList.add('active');
     this.btn?.setAttribute('aria-pressed', 'true');
-
     document.body.classList.add('snow-open');
-    this.experience?.pause?.();
     this.btnClose?.focus({ preventScroll: true });
+
+    const framePromise = this._ensureFrame();
+    let revealed = false;
+
+    // 有冻结帧：先盖上去，等雪地自己画出两帧，再开孔化开
+    const revealWithSnapshot = async () => {
+      const ok = await framePromise;
+      if (!this.isOpen || revealed) return;
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      if (!this.isOpen || revealed) return;
+      revealed = true;
+      if (ok) this._irisOut();
+    };
+
+    // 没抢到冻结帧：退回原来的淡入（等 iframe 真出画面再淡，避免黑屏）
+    const revealWithFade = async () => {
+      await framePromise;
+      if (!this.isOpen || revealed) return;
+      revealed = true;
+      this._showLayer(true);
+      this.experience?.pause?.();
+    };
+
+    this._snapshot(1500).then((snap) => {
+      if (!this.isOpen || revealed) return;
+      if (snap) {
+        this._mountSnapshot(snap);
+        // 冻结帧已经拿在手上，3D 可以停了，把 GPU 让给雪地
+        this.experience?.pause?.();
+        void revealWithSnapshot();
+      } else {
+        void revealWithFade();
+      }
+    });
   }
 
   close() {
     if (!this.isOpen) return;
     this.isOpen = false;
 
+    this._dropSnapshot();
+    transitionFx().flash(0.3, 620);
+
     if (this.layer) {
+      this.layer.classList.remove('no-fade');
       this.layer.classList.remove('is-open');
       this.layer.setAttribute('aria-hidden', 'true');
       window.setTimeout(() => {
@@ -97,8 +149,9 @@ export class SnowScene {
         if (this.frame) {
           this.frame.src = 'about:blank';
           this.loaded = false;
+          this.frameReady = false;
         }
-      }, 320);
+      }, 380);
     }
 
     this.btn?.classList.remove('active');
@@ -111,5 +164,120 @@ export class SnowScene {
   toggle() {
     if (this.isOpen) this.close();
     else this.open();
+  }
+
+  // —— 内部 ——
+
+  _snapshot(timeout = 900) {
+    const exp = this.experience;
+    if (!exp?.requestSnapshot) return Promise.resolve(null);
+    return Promise.race([
+      exp.requestSnapshot().catch(() => null),
+      new Promise((resolve) => window.setTimeout(() => resolve(null), timeout)),
+    ]);
+  }
+
+  _ensureFrame(timeout = 1800) {
+    if (this.frameReady) return Promise.resolve(true);
+    const frame = this.frame;
+    if (!frame) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (ok) => {
+        if (done) return;
+        done = true;
+        frame.removeEventListener('load', onLoad);
+        resolve(ok);
+      };
+      const onLoad = () => {
+        this.frameReady = true;
+        this._bindFrameKeys();
+        finish(true);
+      };
+      frame.addEventListener('load', onLoad);
+      if (!this.loaded) {
+        frame.src = this._src();
+        this.loaded = true;
+      }
+      window.setTimeout(() => finish(this.frameReady), timeout);
+    });
+  }
+
+  _showLayer(fade) {
+    const layer = this.layer;
+    if (!layer) return;
+    layer.classList.remove('hidden', 'is-open');
+    layer.classList.toggle('no-fade', !fade);
+    void layer.offsetWidth;
+    layer.classList.add('is-open');
+    layer.setAttribute('aria-hidden', 'false');
+  }
+
+  _mountSnapshot(canvas) {
+    if (!this.layer || !canvas) return;
+    this._dropSnapshot();
+    canvas.classList.add('snow-snap');
+    canvas.setAttribute('aria-hidden', 'true');
+    this.layer.appendChild(canvas);
+    this.snapEl = canvas;
+    this._showLayer(false);
+  }
+
+  _irisOut() {
+    const snap = this.snapEl;
+    const host = this.layer;
+    if (!snap || !host) {
+      this._fadeOutSnapshot(0);
+      return;
+    }
+
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!MASK_SUPPORTED || reduce) {
+      this._fadeOutSnapshot(reduce ? 0 : 360);
+      return;
+    }
+
+    const rect = host.getBoundingClientRect();
+    const btnRect = this.btn?.getBoundingClientRect();
+    const ox = btnRect && btnRect.width ? btnRect.left + btnRect.width / 2 - rect.left : rect.width * 0.88;
+    const oy = btnRect && btnRect.height ? btnRect.top + btnRect.height / 2 - rect.top : rect.height * 0.12;
+    const maxR = Math.hypot(Math.max(ox, rect.width - ox), Math.max(oy, rect.height - oy)) + 24;
+    const dur = rect.width > 1200 ? 720 : 640;
+    const t0 = performance.now();
+    const ease = (p) => 1 - Math.pow(1 - p, 3);
+
+    const step = (now) => {
+      this.irisRAF = 0;
+      const p = Math.min(1, (now - t0) / dur);
+      const r = maxR * ease(p);
+      const grad = `radial-gradient(circle at ${ox}px ${oy}px, transparent ${r}px, #000 ${r + 1.5}px)`;
+      snap.style.maskImage = grad;
+      snap.style.webkitMaskImage = grad;
+      snap.style.opacity = p > 0.82 ? String(1 - (p - 0.82) / 0.18) : '1';
+      if (p < 1) this.irisRAF = requestAnimationFrame(step);
+      else this._dropSnapshot();
+    };
+    this.irisRAF = requestAnimationFrame(step);
+  }
+
+  _fadeOutSnapshot(ms) {
+    const snap = this.snapEl;
+    if (!snap) return;
+    snap.style.transition = ms > 0 ? `opacity ${ms}ms ease-out` : 'none';
+    snap.style.opacity = '0';
+    window.setTimeout(() => this._dropSnapshot(), ms + 40);
+  }
+
+  _dropSnapshot() {
+    if (this.irisRAF) {
+      cancelAnimationFrame(this.irisRAF);
+      this.irisRAF = 0;
+    }
+    const snap = this.snapEl;
+    if (!snap) return;
+    this.snapEl = null;
+    snap.style.maskImage = '';
+    snap.style.webkitMaskImage = '';
+    snap.remove();
   }
 }

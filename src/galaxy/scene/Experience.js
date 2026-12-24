@@ -94,9 +94,11 @@ export class Experience {
     this.playFireworksWithoutPhotos = options.playFireworksWithoutPhotos || (complete => complete());
     this.onFireworkSound = options.onFireworkSound || (() => {});
 
+    // 车机（SU7 中控 16:10）/ 平板：粗指针但屏幕很大，不该套手机的低画质分支
+    const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+    const bigLandscape = window.innerWidth >= 900 && window.innerHeight >= 560;
     this.mobile =
-      window.matchMedia('(pointer: coarse)').matches ||
-      Math.min(window.innerWidth, window.innerHeight) < 650;
+      (coarsePointer || Math.min(window.innerWidth, window.innerHeight) < 650) && !bigLandscape;
 
     this.quality = this.mobile ? 'low' : 'medium';
     this.themeId = 'classicEmerald';
@@ -128,6 +130,10 @@ export class Experience {
     this.introStarBurstDone = false;
     this.introUiRevealed = false;
     this.introCompleted = false;
+
+    // 封面还没淡出时先把开场按住，等揭示那一刻再从 0 开始生长
+    this.introHold = false;
+    this._snapshotWaiters = null;
 
     const baseDist = this._defaultDistance();
     this.yaw = -Math.PI * 0.85;
@@ -468,6 +474,59 @@ export class Experience {
     this.targetPitch = 0.10;
     this.targetDistance = baseDist;
     this.onIntroStart();
+  }
+
+  /** 把开场生长按在 0（封面预热期间用），相机也冻结，揭示后才推进 */
+  holdIntro() {
+    if (this.introCompleted) return;
+    this.introElapsed = 0;
+    this.introProgress = 0;
+    this.introStarBurstDone = false;
+    this.introUiRevealed = false;
+    this.introHold = true;
+  }
+
+  releaseIntro() {
+    if (!this.introHold) return;
+    this.introHold = false;
+    this.lastTs = 0;
+  }
+
+  /**
+   * 请求一份当前画面快照。
+   * 渲染器是 preserveDrawingBuffer:false，必须在「渲染完的同一拍」立刻拷出，
+   * 所以挂到循环里，在下一帧 _renderFrame() 之后同步 drawImage。
+   */
+  requestSnapshot() {
+    if (!this._snapshotWaiters) this._snapshotWaiters = [];
+    return new Promise((resolve) => {
+      this._snapshotWaiters.push(resolve);
+      if (!this.active) {
+        this._renderFrame();
+        this._flushSnapshot();
+      }
+    });
+  }
+
+  _flushSnapshot() {
+    const waiters = this._snapshotWaiters;
+    if (!waiters || !waiters.length) return;
+    this._snapshotWaiters = [];
+    const pic = this._drawSnapshot();
+    for (const resolve of waiters) resolve(pic);
+  }
+
+  _drawSnapshot() {
+    const gl = this.renderer.domElement;
+    const capW = this.mobile ? 1280 : 1920;
+    const scale = Math.min(1, capW / Math.max(1, gl.width));
+    const pic = document.createElement('canvas');
+    pic.width = Math.max(1, Math.round(gl.width * scale));
+    pic.height = Math.max(1, Math.round(gl.height * scale));
+    const ctx = pic.getContext('2d');
+    if (!ctx) return null;
+    ctx.drawImage(gl, 0, 0, pic.width, pic.height);
+    return pic;
   }
 
   triggerSparkAtClient(clientX, clientY) {
@@ -843,8 +902,9 @@ export class Experience {
       this.lastTs = now;
       this.elapsed += dt;
 
-      // 开场生长动画推进
-      if (this.introProgress < 1) {
+      const introHeld = this.introHold && this.introProgress < 1;
+      // 开场生长动画推进（封面预热期间按住不动）
+      if (!introHeld && this.introProgress < 1) {
         this.introElapsed += dt;
         this.introProgress = Math.min(1, this.introElapsed / this.introDuration);
 
@@ -868,7 +928,7 @@ export class Experience {
         this.targetYaw += dt * rotSpeed;
       }
 
-      const camDamp = 1 - Math.exp(-dt * (this.introProgress < 0.9 ? 3.2 : 11.0));
+      const camDamp = introHeld ? 0 : 1 - Math.exp(-dt * (this.introProgress < 0.9 ? 3.2 : 11.0));
       this.yaw += (this.targetYaw - this.yaw) * camDamp;
       this.pitch += (this.targetPitch - this.pitch) * camDamp;
       this.distance += (this.targetDistance - this.distance) * camDamp;
@@ -904,6 +964,7 @@ export class Experience {
       );
       this.bobCast?.update(dt, this.elapsed, this.camera, this.mode, this.introProgress, this.scatterFactor, pixelScale);
       this._renderFrame();
+      this._flushSnapshot();
       if (!this._firstFrameRendered) {
         this._firstFrameRendered = true;
         this.onFirstFrame();

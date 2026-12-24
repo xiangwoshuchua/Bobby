@@ -460,6 +460,23 @@ option {
   opacity: 1;
 }
 
+/* 有冻结帧顶着时不做淡入，直接满不透明，再由 iris 开孔 */
+.snow-layer.no-fade {
+  transition: none;
+}
+
+/* 冻结帧：树→雪地时抓下来的最后一帧 3D 画面，iris 在它上面开孔 */
+.snow-snap {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform: translateZ(0);
+  will-change: mask-image, opacity;
+}
+
 .snow-frame {
   display: block;
   width: 100%;
