@@ -229,7 +229,7 @@ export class SnowHint {
     const rect = this.experience.canvas.getBoundingClientRect();
     const cx = rect.left + this._center.x * rect.width;
     const cy = rect.top + this._center.y * rect.height;
-    const r = Math.max(34, this._hitRadius * pad);
+    const r = Math.max(30, this._hitRadius * pad);
     return Math.hypot(clientX - cx, clientY - cy) <= r;
   }
 
@@ -267,14 +267,23 @@ export class SnowHint {
     const ch = exp.canvas?.clientHeight || window.innerHeight;
     const worldPerPx = (2 * h) / ch;
 
-    // 全部按像素算：箭头高 11% 屏高，竖屏再被宽度限制，最右到 92% 处
-    let arrowH = ch * 0.11 * (1 + this.hover * 0.05);
-    const arrowW = 1.24 * arrowH;
-    if (arrowW > cw * 0.20) arrowH = (cw * 0.20) / 1.24;
+    // 跟雪地那支积雪箭头对齐：宽度用同一套算法 clamp(84px,13vh,148px)，
+    // 位置也一致——右边距 3vw（最小 16px），垂直居中。
+    // 积雪箭头素材 320x216，但画进去的箭头本体只占 0.95 宽、0.83 高，
+    // 所以这里乘 0.88 让粒子的可见高度跟它的箭头本体对齐（否则粒子显得更大一圈）。
+    const snowW = Math.max(84, Math.min(148, ch * 0.13)) * (1 + this.hover * 0.05);
+    const snowH = snowW / 1.4815;
+    let unit = (snowH * 0.88) / 0.92;
+    let glyphW = 1.22 * unit;
+    if (glyphW > cw * 0.28) {
+      unit = (cw * 0.28) / 1.22;
+      glyphW = 1.22 * unit;
+    }
 
-    const cxPx = cw - (1.24 * arrowH) / 2 - cw * 0.08;
-    const cyPx = ch * 0.45;
-    const s = arrowH * worldPerPx;
+    const rightPad = Math.max(cw * 0.03, 16);
+    const cxPx = cw - rightPad - glyphW / 2;
+    const cyPx = ch * 0.5;
+    const s = unit * worldPerPx;
 
     const w = h * cam.aspect;
     this.points.position.set(((cxPx / cw) * 2 - 1) * w, (1 - (cyPx / ch) * 2) * h, -DEPTH);
@@ -287,6 +296,6 @@ export class SnowHint {
 
     // 记录屏幕位置（0..1），用于命中与 iris
     this._center.set(cxPx / cw, cyPx / ch);
-    this._hitRadius = (1.24 * arrowH) / 2;
+    this._hitRadius = glyphW / 2;
   }
 }
