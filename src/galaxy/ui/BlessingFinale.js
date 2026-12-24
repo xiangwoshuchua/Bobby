@@ -1,5 +1,10 @@
 const BURST_SECONDS = 1.70;
-const TEXT_SECONDS = 4.0;
+// 文字：0 → 3s 从左到右逐颗点亮；3 → 6s 全部亮着停留；6 → 7s 淡出
+const TEXT_GROW = 3.0;
+const TEXT_HOLD = 3.0;
+const TEXT_OUT = 1.0;
+const TEXT_SECONDS = TEXT_GROW + TEXT_HOLD + TEXT_OUT;
+const TEXT_DOT_SECONDS = 0.55;
 const CENTER_BURST_START = 2.36;
 const GOLD = '#ffd082';
 const IVORY = '#fff7e2';
@@ -77,6 +82,8 @@ function sampleText(mask, ctx, lines, size, width) {
           x - mask.width / 2 + (Math.random() - 0.5) * step,
           y - mask.height / 2 + (Math.random() - 0.5) * step,
           Math.random(),
+          // 点亮顺序：按横坐标从左到右推进，看起来像一笔一笔写出来
+          Math.max(0, Math.min(1, (x / mask.width - 0.08) / 0.84)),
         ]);
       }
     }
@@ -204,24 +211,45 @@ function drawBurst(ctx, burst, time, width, height, radius = burstRadius(burst, 
   }
 }
 
-function drawBlessing(ctx, labels, width, age, alpha, reduced, theme, sprite) {
-  const release = reduced ? 0 : unit((age - TEXT_SECONDS + 1.05) / 1.05);
+function drawBlessing(ctx, labels, width, age, alpha, reduced, theme, sprite, boost = 1) {
+  const outStart = TEXT_GROW + TEXT_HOLD;
+  const release = reduced ? 0 : unit((age - outStart) / TEXT_OUT);
   const flash = reduced ? 0 : Math.exp(-age * 5);
   const expansion = 1 - 0.16 * flash;
   const centerY = (labels[0].y - labels[0].height / 2
     + labels.at(-1).y + labels.at(-1).height / 2) / 2;
-  ctx.fillStyle = theme.textColor;
+  const dots = [];
   for (const label of labels) {
-    for (const [x, y, seed] of label.points) {
+    for (const [x, y, seed, order = 0] of label.points) {
+      const reveal = reduced ? 1 : unit((age - order * (TEXT_GROW - TEXT_DOT_SECONDS)) / TEXT_DOT_SECONDS);
+      if (reveal <= 0.01) continue;
       const angle = seed * Math.PI * 2;
       const px = width / 2 + x * expansion + Math.cos(angle) * release * 38;
-      const py = centerY + (label.y + y - centerY) * expansion + (16 + Math.sin(angle) * 31) * release;
-      const size = 0.90 + seed * 0.80;
+      const py = centerY + (label.y + y - centerY) * expansion
+        + (1 - reveal) * 9
+        + (16 + Math.sin(angle) * 31) * release;
+      const size = (0.90 + seed * 0.80) * boost;
       const twinkle = reduced ? 0.94 : 0.72 + 0.27 * Math.cos(age * 5 + seed * 31);
-      ctx.globalAlpha = Math.min(1, alpha * twinkle * (1 + 0.26 * flash));
-      ctx.fillRect(px - size * 0.5, py - size * 0.5, size, size);
-      if (seed > 0.93) paintSpark(ctx, sprite, px, py, 3.8 + flash * 2);
+      dots.push([px, py, size, reveal, twinkle, seed]);
     }
+  }
+
+  // 先铺一层暗底：粒子字落在明亮的树冠上时也能看清轮廓
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = 'rgba(3,7,15,' + (0.30 * alpha).toFixed(3) + ')';
+  for (const [px, py, size, reveal] of dots) {
+    const halo = size * (2.1 + 0.6 * reveal) + 0.8;
+    ctx.globalAlpha = 1;
+    ctx.fillRect(px - halo / 2, py - halo / 2, halo, halo);
+  }
+
+  // 再叠发光火星
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = theme.textColor;
+  for (const [px, py, size, reveal, twinkle, seed] of dots) {
+    ctx.globalAlpha = Math.min(1, alpha * reveal * twinkle * (1 + 0.26 * flash));
+    ctx.fillRect(px - size * 0.5, py - size * 0.5, size, size);
+    if (seed > 0.93) paintSpark(ctx, sprite, px, py, 3.8 + flash * 2);
   }
 }
 
@@ -281,6 +309,13 @@ export class BlessingFinale {
       makeBurst(0.105, 0.51, 1.47, '#b9caff', blue, 0.69),
       makeBurst(0.89, 0.55, 1.67, '#f2bdff', pearl, 0.81),
     ];
+    // 文字停留的那 3 秒里补两朵小烟花，别让画面空掉
+    if (!reduced && !standalone) {
+      bursts.push(
+        makeBurst(0.20, 0.22, 4.45, '#ffc877', amber, 0.62),
+        makeBurst(0.82, 0.31, 5.55, '#b9caff', blue, 0.58),
+      );
+    }
     const centerBurst = reduced ? null : makeBurst(
       0.5, 0.49, standalone ? bursts.at(-1).start + 0.95 : CENTER_BURST_START, GOLD, amber, 1, 304
     );
@@ -321,8 +356,8 @@ export class BlessingFinale {
       ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, width, height);
       const age = elapsed - textStart;
-      ctx.globalCompositeOperation = reduced ? 'source-over' : 'lighter';
       if (centerBurst) {
+        ctx.globalCompositeOperation = reduced ? 'source-over' : 'lighter';
         for (const burst of bursts) {
           emitBurstSound(burst, elapsed, false, this.onSound);
           drawBurst(ctx, burst, elapsed, width, height);
@@ -337,8 +372,10 @@ export class BlessingFinale {
           this.onSound('chime');
         }
         const ignition = reduced ? 1 : 0.48 + 0.52 * unit(age / 0.22);
-        const alpha = ignition * unit((TEXT_SECONDS - age) / 1.05);
-        drawBlessing(ctx, labels, width, age, alpha, reduced, theme, letterSpark);
+        const alpha = ignition * unit((TEXT_SECONDS - age) / TEXT_OUT);
+        // 小屏上把火星放大一点，手机上才看得清字形
+        const boost = Math.min(1.5, Math.max(1, 640 / Math.min(width, height)));
+        if (alpha > 0) drawBlessing(ctx, labels, width, age, alpha, reduced, theme, letterSpark, boost);
       }
       this.frame = requestAnimationFrame(render);
     };

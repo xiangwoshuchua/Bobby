@@ -606,6 +606,104 @@ option {
   100% { opacity: 0; transform: translate(var(--dx, 6px), var(--dy, 26px)) scale(0.5); }
 }
 
+/* ---------- 雪地 → 星河：雪花扑面盖屏 ---------- */
+#frost-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 960;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.05);
+  transform-origin: 50% 50%;
+  transition: opacity 0.15s linear, transform 0.46s cubic-bezier(0.32, 0.08, 0.62, 1);
+  will-change: opacity, transform;
+}
+
+#frost-wipe.is-in {
+  opacity: 1;
+  /* 从右侧箭头长出来，得放大到边角也被糊住 */
+  transform: scale(1.95);
+}
+
+/* 反相：继续放大并淡出，树叶从雪花的中心散开露出来 */
+#frost-wipe.is-out {
+  opacity: 0;
+  transform: scale(2.8);
+  transition: opacity 0.5s ease-in 0.08s, transform 0.54s cubic-bezier(0.36, 0, 0.7, 1);
+}
+
+#frost-wipe .frost-core {
+  position: absolute;
+  inset: -2%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 45% 42%, #ffffff 0%, #ffffff 30%, #fdfeff 48%, #f4faff 66%, #e7f1fd 84%, #d9e8fa 100%);
+  box-shadow: 0 0 60px rgba(214, 236, 255, 0.75), inset 0 0 120px rgba(206, 228, 250, 0.55);
+}
+
+/* 一点点冰晶颗粒，别让白芯是一整块死白 */
+#frost-wipe .frost-core::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.95) 0.6px, transparent 0.7px),
+    radial-gradient(rgba(255, 255, 255, 0.7) 0.5px, transparent 0.6px);
+  background-size: 11px 11px, 17px 17px;
+  background-position: 0 0, 5px 7px;
+  opacity: 0.75;
+}
+
+/* 六臂雪花：只在扑过来的前半程看得见，被白芯吞掉前就淡出 */
+#frost-wipe .frost-arms {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transition: opacity 0.3s ease 0.1s;
+  /* 六臂只在中段清晰，越往外越化进白雾里，像霜花而不是画了三条线 */
+  mask-image: radial-gradient(circle at 50% 50%, #000 24%, rgba(0, 0, 0, 0.55) 52%, transparent 74%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 24%, rgba(0, 0, 0, 0.55) 52%, transparent 74%);
+}
+
+#frost-wipe.is-in .frost-arms,
+#frost-wipe.is-out .frost-arms {
+  opacity: 0;
+}
+
+#frost-wipe .frost-arms i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 74%;
+  height: 1.5%;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(206, 232, 253, 0.85) 14%,
+    rgba(222, 241, 255, 0.96) 32%,
+    rgba(222, 241, 255, 0.96) 68%,
+    rgba(206, 232, 253, 0.85) 86%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  box-shadow: 0 0 14px rgba(150, 200, 244, 0.9);
+  filter: blur(0.4px);
+}
+
+#frost-wipe .frost-arms i:nth-child(1) { transform: translate(-50%, -50%) rotate(0deg); }
+#frost-wipe .frost-arms i:nth-child(2) { transform: translate(-50%, -50%) rotate(60deg); }
+#frost-wipe .frost-arms i:nth-child(3) { transform: translate(-50%, -50%) rotate(120deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  #frost-wipe,
+  #frost-wipe.is-in,
+  #frost-wipe.is-out {
+    transition: none;
+  }
+  #frost-wipe .frost-arms { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .snow-arrow,
   .snow-arrow-bob,

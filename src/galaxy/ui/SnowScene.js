@@ -32,6 +32,7 @@ export class SnowScene {
     this.btnClose = document.getElementById('btn-snow-close');
     this.arrow = document.getElementById('snow-arrow');
     this.shakeTimer = 0;
+    this._frostTimers = [];
 
     this._onKeyDown = (e) => {
       if (!this.isOpen) {
@@ -135,6 +136,12 @@ export class SnowScene {
     this.isOpen = true;
 
     this._closing = false;
+    // 取消上一次转场残留的收尾定时器，免得把刚打开的这一层撤掉
+    this._frostTimers.forEach((t) => window.clearTimeout(t));
+    this._frostTimers.length = 0;
+    const frostEl = document.getElementById('frost-wipe');
+    frostEl?.classList.remove('is-in', 'is-out');
+    if (frostEl) frostEl.style.transformOrigin = '';
     this.experience?.snowHint?.hide();
 
     this.btn?.classList.add('active');
@@ -182,32 +189,103 @@ export class SnowScene {
     this.isOpen = false;
 
     this._dropSnapshot();
-    transitionFx().flash(0.3, 620);
 
-    if (this.layer) {
-      this.layer.classList.remove('no-fade');
-      this.layer.classList.remove('is-open');
-      this.layer.setAttribute('aria-hidden', 'true');
-      window.setTimeout(() => {
-        if (this.isOpen) return;
-        this.layer.classList.add('hidden');
-        // 卸载 iframe，停掉雪地页里的 rAF
-        if (this.frame) {
-          this.frame.src = 'about:blank';
-          this.loaded = false;
-          this.frameReady = false;
-        }
-      }, 380);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const frost = reduced ? null : this._frostOrigin();
+
+    const teardown = () => {
+      this._unmountLayer();
+      this.experience?.resume?.();
+      // 回到星河后，右侧「去雪地」粒子箭头重新浮现
+      this.experience?.snowHint?.reveal();
+    };
+
+    if (frost) {
+      // 雪花从箭头位置扑过来糊满整屏 → 满白那一瞬间切到星河 → 雪花继续放大散开
+      if (this._startFrost(frost)) {
+        const el = document.getElementById('frost-wipe');
+        let cut = false;
+        const commit = () => {
+          if (cut) return;
+          cut = true;
+          el?.removeEventListener('transitionend', onEnd);
+          // 屏幕已经糊白：雪地层直接撤掉，星河接着在雪花底下展开
+          teardown();
+          this._endFrost();
+        };
+        // 等「放大」这段过渡真的走完再切，低帧率设备上也不会半白露馅
+        const onEnd = (ev) => {
+          if (ev.target !== el || ev.propertyName !== 'transform') return;
+          commit();
+        };
+        el?.addEventListener('transitionend', onEnd);
+        this._frostTimers.push(window.setTimeout(commit, 780));
+      } else {
+        transitionFx().flash(0.3, 620);
+        this.layer?.classList.remove('no-fade');
+        this.layer?.classList.remove('is-open');
+        window.setTimeout(teardown, 320);
+      }
+    } else {
+      transitionFx().flash(0.3, 620);
+      this.layer?.classList.remove('no-fade');
+      this.layer?.classList.remove('is-open');
+      window.setTimeout(teardown, 320);
     }
 
     this.btn?.classList.remove('active');
     this.btn?.setAttribute('aria-pressed', 'false');
     this.arrow?.classList.remove('is-shaking');
     document.body.classList.remove('snow-open');
-    this.experience?.resume?.();
-    // 回到星河后，右侧「去雪地」粒子箭头重新浮现
-    this.experience?.snowHint?.reveal();
     this.btn?.focus({ preventScroll: true });
+  }
+
+  /** 雪花起爆点：优先用光标点到的积雪箭头中心 */
+  _frostOrigin() {
+    const rect = this.arrow?.getBoundingClientRect();
+    const w = window.innerWidth || 1;
+    const h = window.innerHeight || 1;
+    if (!rect || !rect.width) return { x: 0.78, y: 0.5 };
+    return {
+      x: Math.min(1, Math.max(0, (rect.left + rect.width / 2) / w)),
+      y: Math.min(1, Math.max(0, (rect.top + rect.height / 2) / h)),
+    };
+  }
+
+  _startFrost(origin) {
+    const el = document.getElementById('frost-wipe');
+    if (!el) return false;
+    el.style.transformOrigin = `${(origin.x * 100).toFixed(2)}% ${(origin.y * 100).toFixed(2)}%`;
+    el.classList.remove('is-in', 'is-out');
+    void el.offsetWidth;
+    el.classList.add('is-in');
+    return true;
+  }
+
+  _endFrost() {
+    const el = document.getElementById('frost-wipe');
+    if (!el) return;
+    el.classList.remove('is-in');
+    el.classList.add('is-out');
+    window.setTimeout(() => {
+      el.classList.remove('is-in', 'is-out');
+      el.style.transformOrigin = '';
+    }, 640);
+  }
+
+  /** 把雪地层彻底撤掉（无淡出），供转场满白时调用 */
+  _unmountLayer() {
+    if (!this.layer) return;
+    this.layer.classList.add('no-fade');
+    this.layer.classList.remove('is-open');
+    this.layer.classList.add('hidden');
+    this.layer.setAttribute('aria-hidden', 'true');
+    // 卸载 iframe，停掉雪地页里的 rAF
+    if (this.frame) {
+      this.frame.src = 'about:blank';
+      this.loaded = false;
+      this.frameReady = false;
+    }
   }
 
   toggle() {

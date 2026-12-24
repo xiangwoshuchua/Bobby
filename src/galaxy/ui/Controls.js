@@ -389,8 +389,12 @@ export class Controls {
         this.finale.play(this.blessing, () => {
           if (this.experience.mode === 'TREE') this.experience.startPhotoFireworks();
           this._setOpeningPlaying(false);
-          // 祝福语彻底淡出之后，右侧粒子箭头才浮现
-          this.experience.snowHint?.reveal();
+          // 祝福语彻底淡出之后，再静 2 秒才让右侧粒子箭头浮现
+          window.clearTimeout(this._hintTimer);
+          this._hintTimer = window.setTimeout(() => {
+            if (this.experience.snowScene?.isOpen) return;
+            this.experience.snowHint?.reveal();
+          }, 2000);
         });
       }, 3000);
     }, lastCharacterAt);

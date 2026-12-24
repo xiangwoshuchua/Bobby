@@ -229,7 +229,7 @@ export class SnowHint {
     const rect = this.experience.canvas.getBoundingClientRect();
     const cx = rect.left + this._center.x * rect.width;
     const cy = rect.top + this._center.y * rect.height;
-    const r = Math.max(46, this._hitRadius * pad);
+    const r = Math.max(34, this._hitRadius * pad);
     return Math.hypot(clientX - cx, clientY - cy) <= r;
   }
 
@@ -267,10 +267,10 @@ export class SnowHint {
     const ch = exp.canvas?.clientHeight || window.innerHeight;
     const worldPerPx = (2 * h) / ch;
 
-    // 全部按像素算：箭头高 15% 屏高，竖屏再被宽度限制，最右到 92% 处
-    let arrowH = ch * 0.15 * (1 + this.hover * 0.05);
+    // 全部按像素算：箭头高 11% 屏高，竖屏再被宽度限制，最右到 92% 处
+    let arrowH = ch * 0.11 * (1 + this.hover * 0.05);
     const arrowW = 1.24 * arrowH;
-    if (arrowW > cw * 0.26) arrowH = (cw * 0.26) / 1.24;
+    if (arrowW > cw * 0.20) arrowH = (cw * 0.20) / 1.24;
 
     const cxPx = cw - (1.24 * arrowH) / 2 - cw * 0.08;
     const cyPx = ch * 0.45;
