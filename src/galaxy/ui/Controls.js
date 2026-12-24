@@ -326,13 +326,20 @@ export class Controls {
       if (runId === this.poetryRunId) this.introPoetry.classList.add('is-visible');
     });
 
-    // 右侧祝福语逐字打印
+    // 右侧祝福语：整段字用 3 秒慢慢露出来，不是一下就全出现
     const cursor = document.createElement('span');
     cursor.className = 'typing-cursor';
 
+    const toChars = Array.from(this.blessing.to || '');
+    const lineChars = (this.blessing.lines || []).map((line) => Array.from(line));
+    const totalChars = Math.max(
+      1,
+      toChars.length + lineChars.reduce((sum, chars) => sum + chars.length, 0)
+    );
+    const perChar = Math.max(110, Math.min(640, 3000 / totalChars));
+
     let t = 80;
     let lastCharacterAt = t;
-    const toChars = Array.from(this.blessing.to || '');
     if (toChars.length) {
       toChars.forEach((_, i) => {
         schedule(() => {
@@ -340,20 +347,19 @@ export class Controls {
           this.poetryToEl.appendChild(cursor);
           this.sound?.playTypeTick?.();
         }, t);
-        t += 36;
+        t += perChar;
       });
-      lastCharacterAt = t - 36;
-      t += 160;
+      lastCharacterAt = t - perChar;
+      t += perChar * 0.6;
     }
 
-    (this.blessing.lines || []).forEach((lineText) => {
+    lineChars.forEach((chars) => {
       const lineDiv = document.createElement('div');
       lineDiv.className = 'poetry-line';
       this.poetryLinesEl.appendChild(lineDiv);
 
-      const chars = Array.from(lineText);
       if (!chars.length) {
-        t += 90;
+        t += perChar * 0.5;
         return;
       }
       chars.forEach((_, ci) => {
@@ -362,13 +368,13 @@ export class Controls {
           lineDiv.appendChild(cursor);
           this.sound?.playTypeTick?.();
         }, t);
-        t += 38;
+        t += perChar;
       });
-      lastCharacterAt = t - 38;
-      t += 120;
+      lastCharacterAt = t - perChar;
+      t += perChar * 0.5;
     });
 
-    // 最后一个字出现后淡出 3 秒，再检查是否有内容可播放。
+    // 三个节拍：3 秒慢慢出现（上面按字数折算）→ 停留 3 秒 → 0.9 秒淡出
     schedule(() => {
       cursor.remove();
       this.introPoetry.classList.add('is-fading');
@@ -396,8 +402,8 @@ export class Controls {
             this.experience.snowHint?.reveal();
           }, 2000);
         });
-      }, 3000);
-    }, lastCharacterAt);
+      }, 900);
+    }, lastCharacterAt + 3000);
   }
 
   _initGreeting() {
