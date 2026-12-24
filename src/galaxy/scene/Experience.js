@@ -872,6 +872,13 @@ export class Experience {
           }
         }
         if (!handled) {
+          // 先看是不是点在「去雪地」粒子箭头上
+          if (this.snowHint?.hitTest(e.clientX, e.clientY)) {
+            this.snowHint.activate();
+            handled = true;
+          }
+        }
+        if (!handled) {
           this.triggerSparkAtClient(e.clientX, e.clientY);
         }
       }
@@ -945,6 +952,7 @@ export class Experience {
 
       this._lerpTheme(dt);
       this._updateCamera();
+      this.snowHint?.update(dt);
 
       const pixelScale = (this.renderH * 0.5) / Math.tan((47 * Math.PI) / 360);
       this.compositeMat.uniforms.u_time.value = this.elapsed;

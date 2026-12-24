@@ -2,6 +2,7 @@ import './style.css';
 import { Experience } from './scene/Experience.js';
 import { Controls } from './ui/Controls.js';
 import { SnowScene } from './ui/SnowScene.js';
+import { SnowHint } from './ui/SnowHint.js';
 import { setupMobileLandscape } from './ui/MobileLandscape.js';
 import { SoundEngine } from './audio/SoundEngine.js';
 import { PhotoStore } from './storage/PhotoStore.js';
@@ -154,12 +155,15 @@ export async function startGalaxy() {
 
   // 第三个场景入口：像素雪地（?snow=1 可直接落地）
   const snowScene = new SnowScene({ experience });
+  const snowHint = new SnowHint(experience);
+  experience.snowHint = snowHint;
+  snowHint.onActivate = () => snowScene.open();
   if (new URLSearchParams(location.search).has('snow')) {
     window.setTimeout(() => snowScene.open(), 600);
   }
 
   if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug')) {
-    window.__porket = { experience, controls, snowScene };
+    window.__porket = { experience, controls, snowScene, snowHint };
     // 帧率读数只在带 ?debug=1 时显示，正常浏览不出现
     if (new URLSearchParams(location.search).has('debug')) {
       const hud = document.createElement('div');
@@ -175,7 +179,7 @@ export async function startGalaxy() {
     }
   }
 
-  return { experience, controls, bobCast, snowScene };
+  return { experience, controls, bobCast, snowScene, snowHint };
 }
 
 export function bootGalaxy() {

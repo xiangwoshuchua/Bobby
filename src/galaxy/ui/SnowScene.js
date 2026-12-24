@@ -30,6 +30,8 @@ export class SnowScene {
     this.layer = document.getElementById('snow-layer');
     this.frame = document.getElementById('snow-frame');
     this.btnClose = document.getElementById('btn-snow-close');
+    this.arrow = document.getElementById('snow-arrow');
+    this.shakeTimer = 0;
 
     this._onKeyDown = (e) => {
       if (!this.isOpen) {
@@ -50,6 +52,11 @@ export class SnowScene {
 
     this.btn?.addEventListener('click', () => this.open());
     this.btnClose?.addEventListener('click', () => this.close());
+    this.arrow?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      this.shakeAndClose();
+    });
     // 捕获阶段拦下 ESC，避免同时触发星河的其它 Esc 行为
     document.addEventListener('keydown', this._onKeyDown, true);
 
@@ -87,9 +94,48 @@ export class SnowScene {
     return `${base.replace(/\/$/, '')}/snow/index.html?embed=1`;
   }
 
+  /** 点击积雪箭头：先抖一抖把雪抖掉，再回星河 */
+  shakeAndClose() {
+    if (!this.isOpen || this._closing) return;
+    const arrow = this.arrow;
+    if (arrow) {
+      arrow.classList.add('is-shaking');
+      this._spawnPuffs();
+    }
+    window.clearTimeout(this.shakeTimer);
+    this.shakeTimer = window.setTimeout(() => {
+      arrow?.classList.remove('is-shaking');
+      this.close();
+    }, 430);
+  }
+
+  _spawnPuffs() {
+    const arrow = this.arrow;
+    if (!arrow) return;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    const count = 9;
+    for (let i = 0; i < count; i++) {
+      const puff = document.createElement('span');
+      puff.className = 'snow-puff';
+      const spread = 0.1 + Math.random() * 0.8;
+      puff.style.left = `${spread * 100}%`;
+      puff.style.top = `${8 + Math.random() * 34}%`;
+      puff.style.setProperty('--dx', `${(Math.random() - 0.4) * 26}px`);
+      puff.style.setProperty('--dy', `${20 + Math.random() * 34}px`);
+      puff.style.animationDelay = `${Math.random() * 0.12}s`;
+      puff.style.transform = `scale(${0.7 + Math.random() * 0.9})`;
+      arrow.appendChild(puff);
+      window.setTimeout(() => puff.remove(), 900);
+    }
+  }
+
   open() {
     if (this.isOpen) return;
     this.isOpen = true;
+
+    this._closing = false;
+    this.experience?.snowHint?.hide();
 
     this.btn?.classList.add('active');
     this.btn?.setAttribute('aria-pressed', 'true');
@@ -156,8 +202,11 @@ export class SnowScene {
 
     this.btn?.classList.remove('active');
     this.btn?.setAttribute('aria-pressed', 'false');
+    this.arrow?.classList.remove('is-shaking');
     document.body.classList.remove('snow-open');
     this.experience?.resume?.();
+    // 回到星河后，右侧「去雪地」粒子箭头重新浮现
+    this.experience?.snowHint?.reveal();
     this.btn?.focus({ preventScroll: true });
   }
 
@@ -238,9 +287,21 @@ export class SnowScene {
     }
 
     const rect = host.getBoundingClientRect();
+    // 开孔中心：优先用星河侧那支粒子箭头的屏幕位置，隐喻一致；没有就退回工具栏按钮
+    const hintPoint = this.experience?.snowHint?.screenPoint?.();
     const btnRect = this.btn?.getBoundingClientRect();
-    const ox = btnRect && btnRect.width ? btnRect.left + btnRect.width / 2 - rect.left : rect.width * 0.88;
-    const oy = btnRect && btnRect.height ? btnRect.top + btnRect.height / 2 - rect.top : rect.height * 0.12;
+    let ox;
+    let oy;
+    if (hintPoint?.visible) {
+      ox = hintPoint.x * rect.width;
+      oy = hintPoint.y * rect.height;
+    } else if (btnRect && btnRect.width) {
+      ox = btnRect.left + btnRect.width / 2 - rect.left;
+      oy = btnRect.top + btnRect.height / 2 - rect.top;
+    } else {
+      ox = rect.width * 0.88;
+      oy = rect.height * 0.12;
+    }
     const maxR = Math.hypot(Math.max(ox, rect.width - ox), Math.max(oy, rect.height - oy)) + 24;
     const dur = rect.width > 1200 ? 720 : 640;
     const t0 = performance.now();

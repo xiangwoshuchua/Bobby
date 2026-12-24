@@ -515,6 +515,107 @@ option {
   transform: scale(0.97);
 }
 
+/* 雪地里的「回星河」积雪箭头：悬浮在右侧，点一下抖掉积雪再回星河 */
+.snow-arrow {
+  position: fixed;
+  right: max(3vw, 16px);
+  top: 50%;
+  z-index: 902;
+  width: clamp(84px, 13vh, 148px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translateY(-50%);
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  animation: snowArrowIn 0.55s ease 0.25s forwards;
+}
+
+.snow-layer:not(.is-open) .snow-arrow {
+  animation: none;
+  opacity: 0;
+}
+
+.snow-arrow-bob {
+  position: relative;
+  display: block;
+  animation: snowArrowBob 3.4s ease-in-out infinite;
+  transition: transform 0.25s ease;
+}
+
+.snow-arrow-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 16px rgba(8, 22, 42, 0.32));
+}
+
+.snow-arrow:hover .snow-arrow-bob {
+  transform: scale(1.06);
+}
+
+.snow-arrow:active .snow-arrow-bob {
+  transform: scale(0.97);
+}
+
+.snow-arrow:focus-visible {
+  outline: 2px solid rgba(210, 232, 255, 0.85);
+  outline-offset: 8px;
+  border-radius: 10px;
+}
+
+/* 点下去：箭头左右抖、把积雪抖掉 */
+.snow-arrow.is-shaking .snow-arrow-bob {
+  animation: snowArrowShake 0.46s ease-in-out;
+}
+
+.snow-puff {
+  position: absolute;
+  width: 6px;
+  height: 5px;
+  border-radius: 1px;
+  background: #f4fbff;
+  box-shadow: 0 0 6px rgba(226, 242, 255, 0.9);
+  pointer-events: none;
+  animation: snowPuffFall 0.62s ease-out forwards;
+}
+
+@keyframes snowArrowBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes snowArrowIn {
+  from { opacity: 0; transform: translateY(-50%) translateX(14px); }
+  to { opacity: 1; transform: translateY(-50%) translateX(0); }
+}
+
+@keyframes snowArrowShake {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  14% { transform: rotate(-8deg) translateY(-4px); }
+  30% { transform: rotate(7deg) translateY(1px); }
+  46% { transform: rotate(-6deg) translateY(-3px); }
+  62% { transform: rotate(5deg) translateY(1px); }
+  80% { transform: rotate(-3deg) translateY(-1px); }
+}
+
+@keyframes snowPuffFall {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx, 6px), var(--dy, 26px)) scale(0.5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow-arrow,
+  .snow-arrow-bob,
+  .snow-arrow.is-shaking .snow-arrow-bob {
+    animation: none;
+    opacity: 1;
+  }
+  .snow-puff { animation: none; display: none; }
+}
+
 .tool-btn:focus-visible,
 select:focus-visible,
 .theme-dot:focus-visible,

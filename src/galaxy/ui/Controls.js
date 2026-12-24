@@ -381,12 +381,16 @@ export class Controls {
           if (finaleRunId !== this.poetryRunId) return;
           if (this.experience.mode !== 'TREE' || !this.experience.photoWall.items.some(photo => photo.dataUrl)) {
             this._setOpeningPlaying(false);
+            // 没有可播放的祝福，也算开场收尾：把「去雪地」箭头放出来
+            this.experience.snowHint?.reveal();
             return;
           }
         }
         this.finale.play(this.blessing, () => {
           if (this.experience.mode === 'TREE') this.experience.startPhotoFireworks();
           this._setOpeningPlaying(false);
+          // 祝福语彻底淡出之后，右侧粒子箭头才浮现
+          this.experience.snowHint?.reveal();
         });
       }, 3000);
     }, lastCharacterAt);
