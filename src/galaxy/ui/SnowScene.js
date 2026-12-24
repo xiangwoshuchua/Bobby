@@ -204,21 +204,22 @@ export class SnowScene {
       // 雪花从箭头位置扑过来糊满整屏 → 满白那一瞬间切到星河 → 雪花继续放大散开
       if (this._startFrost(frost)) {
         const el = document.getElementById('frost-wipe');
+        const flake = el?.querySelector('.frost-flake');
         let cut = false;
         const commit = () => {
           if (cut) return;
           cut = true;
-          el?.removeEventListener('transitionend', onEnd);
+          flake?.removeEventListener('transitionend', onEnd);
           // 屏幕已经糊白：雪地层直接撤掉，星河接着在雪花底下展开
           teardown();
           this._endFrost();
         };
         // 等「放大」这段过渡真的走完再切，低帧率设备上也不会半白露馅
         const onEnd = (ev) => {
-          if (ev.target !== el || ev.propertyName !== 'transform') return;
+          if (ev.target !== flake || ev.propertyName !== 'transform') return;
           commit();
         };
-        el?.addEventListener('transitionend', onEnd);
+        flake?.addEventListener('transitionend', onEnd);
         this._frostTimers.push(window.setTimeout(commit, 780));
       } else {
         transitionFx().flash(0.3, 620);
@@ -255,7 +256,8 @@ export class SnowScene {
   _startFrost(origin) {
     const el = document.getElementById('frost-wipe');
     if (!el) return false;
-    el.style.transformOrigin = `${(origin.x * 100).toFixed(2)}% ${(origin.y * 100).toFixed(2)}%`;
+    el.style.setProperty('--fx', `${(origin.x * 100).toFixed(2)}%`);
+    el.style.setProperty('--fy', `${(origin.y * 100).toFixed(2)}%`);
     el.classList.remove('is-in', 'is-out');
     void el.offsetWidth;
     el.classList.add('is-in');
